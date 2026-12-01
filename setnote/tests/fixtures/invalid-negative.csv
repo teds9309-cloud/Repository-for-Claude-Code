@@ -1,0 +1,3 @@
+workout_id,date,status,started_at,ended_at,is_sample,exercise_id,exercise_name,body_part,load_mode,is_custom,entry_id,entry_order,set_id,set_order,weight_kg,reps,is_warmup,is_done
+w-9001,2026-11-21,finished,2026-11-21T10:00:00.000Z,2026-11-21T11:00:00.000Z,0,ex-bench-press,벤치프레스,chest,total,0,we-9001,0,s-9001,0,60,10,0,1
+w-9001,2026-11-21,finished,2026-11-21T10:00:00.000Z,2026-11-21T11:00:00.000Z,0,ex-bench-press,벤치프레스,chest,total,0,we-9001,0,s-9002,1,-5,10,0,1

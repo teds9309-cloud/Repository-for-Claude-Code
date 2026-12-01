@@ -1,0 +1,40 @@
+{
+  "expo": {
+    "name": "SetNote",
+    "slug": "setnote-graphite-rebuilt",
+    "owner": "ted_kang",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "scheme": "setnote",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#141619",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "com.tedkang.setnote.graphite"
+    },
+    "android": {
+      "package": "com.tedkang.setnote.graphite",
+      "adaptiveIcon": {
+        "backgroundColor": "#141619",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-sharing"
+    ],
+    "runtimeVersion": {
+      "policy": "sdkVersion"
+    }
+  }
+}
