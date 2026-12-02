@@ -35,6 +35,19 @@
     ],
     "runtimeVersion": {
       "policy": "sdkVersion"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "21ae1720-c301-438a-8952-73d3be9218ac"
+      }
+    },
+    "updates": {
+      "url": "https://u.expo.dev/21ae1720-c301-438a-8952-73d3be9218ac"
     }
   }
 }
