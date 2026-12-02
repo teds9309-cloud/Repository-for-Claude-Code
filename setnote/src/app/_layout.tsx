@@ -26,7 +26,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <StatusBar style="light" />
       <Suspense fallback={<Loading />}>
-        <SQLiteProvider databaseName="setnote.db" onInit={init} useSuspense>
+        <SQLiteProvider databaseName="setnote-graphite.db" onInit={init} useSuspense>
           <RepoProvider>
             <Stack
               screenOptions={{

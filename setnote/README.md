@@ -1,7 +1,7 @@
 # SetNote(세트노트) · Graphite
 
 iPhone에서 웨이트 운동을 빠르게 기록하고, 부위별 운동량을 비교하는 한국어 앱입니다.
-React Native + **Expo SDK 58** + TypeScript + **expo-sqlite**. 기록은 기기 안의 SQLite(`setnote.db`)에만 저장됩니다.
+React Native + **Expo SDK 58** + TypeScript + **expo-sqlite**. 기록은 기기 안의 SQLite(`setnote-graphite.db`)에만 저장됩니다. 같은 이름의 표가 다른 구조로 이미 있으면(이전 버전 앱의 DB 등) 지우지 않고 `legacy_<표>_<시각>`으로 보관한 뒤 새 표를 만듭니다.
 
 | 홈 | 진행 중 운동 · 휴식 타이머 | 추세 |
 |---|---|---|
@@ -18,7 +18,7 @@ npm run web          # 브라우저로 실행 (expo-sqlite 웹: wasm + COOP/COEP
 PC 없이 검증하는 명령(클라우드·CI에서 그대로 동작):
 
 ```bash
-npm test             # Jest: 도메인·SQLite 저장소·CSV·저장 큐 (31개)
+npm test             # Jest: 도메인·SQLite 저장소·마이그레이션·CSV·저장 큐 (33개)
 npm run typecheck    # tsc --noEmit
 npx expo lint        # ESLint (eslint-config-expo)
 npm run export:native  # iOS·Android 프로덕션 번들 (dist-native/)
