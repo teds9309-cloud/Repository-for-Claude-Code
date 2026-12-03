@@ -1,11 +1,13 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Share, StyleSheet, Text, View } from 'react-native';
+import { buildAiSummary, SUMMARY_PERIODS, type SummaryPeriod } from '../domain/aiSummary';
 import { buildCurrentCsv, type ImportIssue, validateCsv } from '../domain/csv';
-import { localDateString } from '../domain/dates';
+import { addDays, localDateString } from '../domain/dates';
+import type { WorkoutDetail } from '../domain/types';
 import { useRepo } from '../state/RepoContext';
 import { pickCsvText, saveCsv } from '../state/csvFile';
-import { Button, Card, SectionTitle } from '../ui/components';
+import { Button, Card, SectionTitle, Segmented } from '../ui/components';
 import { confirm } from '../ui/dialog';
 import { C } from '../ui/theme';
 
@@ -16,6 +18,7 @@ export default function SettingsScreen() {
   const [counts, setCounts] = useState({ workouts: 0, sets: 0 });
   const [busy, setBusy] = useState<string | null>(null);
   const [result, setResult] = useState<Result | null>(null);
+  const [aiWeeks, setAiWeeks] = useState<SummaryPeriod>(4);
 
   useFocusEffect(
     useCallback(() => {
@@ -77,6 +80,27 @@ export default function SettingsScreen() {
     }
   }
 
+  async function onAiSummary() {
+    setBusy('ai');
+    setResult(null);
+    try {
+      const today = localDateString();
+      const from = addDays(today, -(aiWeeks * 7 - 1));
+      const ids = (await repo.listWorkouts())
+        .filter((w) => w.status === 'finished' && !w.isSample && w.date >= from && w.date <= today)
+        .map((w) => w.id);
+      const details = (await Promise.all(ids.map((id) => repo.getWorkout(id)))).filter(
+        (w): w is WorkoutDetail => w !== null,
+      );
+      const text = buildAiSummary(details, { periodWeeks: aiWeeks, today });
+      await Share.share({ message: text });
+    } catch (e) {
+      setResult({ kind: 'error', text: `요약을 공유하지 못했어요: ${e instanceof Error ? e.message : String(e)}` });
+    } finally {
+      setBusy(null);
+    }
+  }
+
   async function onSample(add: boolean) {
     if (add) await repo.insertSampleData(localDateString());
     else await repo.deleteSampleData();
@@ -116,6 +140,20 @@ export default function SettingsScreen() {
           )}
         </Card>
       )}
+
+      <SectionTitle>AI 분석용 요약</SectionTitle>
+      <Card style={{ gap: 10 }}>
+        <Text style={st.help}>
+          최근 기록을 Claude·ChatGPT에 붙여넣기 좋은 텍스트로 정리해요. 공유 화면에서 '복사'를 누르거나 Claude 앱을 바로 고르세요.
+        </Text>
+        <Segmented
+          value={String(aiWeeks)}
+          options={SUMMARY_PERIODS.map((w) => ({ value: String(w), label: `최근 ${w}주` }))}
+          onChange={(v) => setAiWeeks(Number(v) as SummaryPeriod)}
+        />
+        <Button title="요약 공유하기" variant="primary" onPress={onAiSummary} loading={busy === 'ai'} testID="ai-summary" />
+        <Text style={st.help}>종료된 실제 운동의 완료 본세트만 담아요. 추정 1RM·세트 수는 앱이 계산하고, AI에는 해석만 맡겨요.</Text>
+      </Card>
 
       <SectionTitle>예시 기록</SectionTitle>
       <Card style={{ gap: 10 }}>
