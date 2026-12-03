@@ -1,6 +1,6 @@
 # SetNote(세트노트) · Graphite
 
-iPhone에서 웨이트 운동을 빠르게 기록하고, 부위별 운동량을 비교하는 한국어 앱입니다.
+iPhone·Android에서 웨이트 운동을 빠르게 기록하고, 부위별 운동량을 비교하는 한국어 앱입니다.
 React Native + **Expo SDK 58** + TypeScript + **expo-sqlite**. 기록은 기기 안의 SQLite(`setnote-graphite.db`)에만 저장됩니다. 같은 이름의 표가 다른 구조로 이미 있으면(이전 버전 앱의 DB 등) 지우지 않고 `legacy_<표>_<시각>`으로 보관한 뒤 새 표를 만듭니다.
 
 | 홈 | 진행 중 운동 · 휴식 타이머 | 추세 |
@@ -82,7 +82,8 @@ src/db/             SQLite 스키마/마이그레이션(PRAGMA user_version), �
 src/state/          저장소 컨텍스트, 운동 편집 훅(자동 저장·타이머), 저장 큐, CSV 파일 입출력
 src/ui/             Graphite 테마, 공통 컴포넌트, 이중 축 차트(react-native-svg), 세트 행, 종목 선택
 tests/              Jest (node:sqlite로 같은 SQL을 실제 실행)
-scripts/            웹 정적 서버, Playwright E2E
+scripts/            웹 정적 서버, Playwright E2E, 아이콘 생성
+store/              Play 스토어 아이콘·그래픽
 ```
 
 데이터 모델: `exercises`(주동근 `body_part`, `load_mode`, `is_custom`) · `workouts`(`date`, `status` active/finished, `is_sample`) · `workout_exercises`(순서) · `sets`(`weight`, `reps`, `is_warmup`, `is_done`, `CHECK(is_done = 0 OR reps > 0)`).
@@ -98,6 +99,54 @@ npx eas-cli@latest update --branch preview-graphite --message "SetNote Graphite 
 ```
 
 출력되는 `https://expo.dev/preview/update?...` 링크/QR을 iPhone의 Expo Go(SDK 58)로 열면 됩니다. 사용한 네이티브 모듈(expo-sqlite, react-native-svg, expo-document-picker, expo-file-system, expo-sharing, expo-router)은 모두 Expo Go에 포함되어 있습니다.
+
+## Android 출시 (Google Play)
+
+### 준비된 것
+
+| 항목 | 위치 / 값 |
+|---|---|
+| 패키지 이름 | `com.tedkang.setnote.graphite` (Play에 한 번 올리면 바꿀 수 없음) |
+| 앱 아이콘 | `assets/icon.png` (1024) |
+| 적응형 아이콘 | `assets/android-icon-foreground.png`(안전 영역 안 모티프) · `-background.png` · `-monochrome.png`(테마 아이콘) |
+| 스플래시 | `expo-splash-screen` 플러그인, 배경 `#141619`, `assets/splash-icon.png` 180dp |
+| 스토어 그래픽 | `store/play-icon-512.png`(512×512), `store/feature-graphic-1024x500.png` |
+| 마스크 미리보기 | `store/icon-preview.png` (원형·둥근 사각·물방울·테마 아이콘) |
+| 권한 | `INTERNET`, `VIBRATE`(휴식 완료 진동)만. `SYSTEM_ALERT_WINDOW`, 저장소 읽기/쓰기는 `blockedPermissions`로 제거(CSV는 시스템 공유 시트·파일 선택기 사용) |
+| 다크 모드 | `expo-system-ui` (`userInterfaceStyle: dark` 적용) |
+
+아이콘·그래픽은 `node scripts/make-icons.js`로 다시 생성합니다(SVG → Playwright Chromium으로 PNG).
+
+### EAS 빌드 프로필 (`eas.json`)
+
+| 프로필 | 산출물 | 용도 |
+|---|---|---|
+| `preview` | APK, 내부 배포 | 휴대폰에 바로 설치해 확인 (링크/QR로 다운로드) |
+| `production` | AAB(app-bundle), `versionCode` 자동 증가(원격 관리) | Play Console 업로드 |
+
+```bash
+npx eas-cli@latest build --platform android --profile preview      # 설치용 APK
+npx eas-cli@latest build --platform android --profile production   # Play 업로드용 AAB
+```
+
+서명 키(keystore)는 첫 빌드 때 EAS가 만들어 Expo 서버에 보관합니다. 저장소에 키 파일을 넣지 않습니다.
+
+### Play Console 첫 출시 순서
+
+1. Google Play Console 개발자 계정 등록(1회 25달러, 신원 확인).
+2. 앱 만들기 → 기본 언어 한국어, 앱 이름 "SetNote", 무료.
+3. 스토어 등록정보: 아이콘 `store/play-icon-512.png`, 그래픽 이미지 `store/feature-graphic-1024x500.png`, 휴대폰 스크린샷 2장 이상(앱에서 캡처).
+4. 앱 콘텐츠: 개인정보처리방침 URL(필수), 데이터 보안 양식 — 이 앱은 기록을 기기 밖으로 보내지 않으므로 "수집·공유하는 데이터 없음", 광고 없음, 콘텐츠 등급 설문, 타깃 연령.
+5. **첫 AAB는 Play Console에서 직접 업로드**(테스트 → 내부 테스트 → 새 버전). 그 뒤부터는 서비스 계정 키를 EAS에 등록하면 `eas submit --platform android`로 올릴 수 있습니다(`submit.production`은 내부 테스트 트랙·초안으로 설정됨).
+6. 2023-11 이후 만든 **개인** 개발자 계정은 프로덕션 출시 전에 **비공개 테스트(테스터 12명 이상, 14일 이상)**를 거쳐야 합니다.
+
+### Expo Go 기록 옮기기
+
+설치형 앱은 Expo Go와 저장 공간이 달라 기록이 자동으로 넘어오지 않습니다. Expo Go에서 **설정 · 백업 → CSV 내보내기** 후, 설치한 앱에서 **CSV 가져오기**를 하면 같은 ID로 그대로 복원됩니다.
+
+### OTA 업데이트 주의
+
+`runtimeVersion` 정책은 `sdkVersion`입니다(Expo Go 미리보기와 호환). 설치형 앱은 같은 채널(`preview-graphite`/`production`)의 업데이트를 받으므로, **네이티브 모듈을 추가한 변경은 `eas update`가 아니라 새 빌드로** 배포해야 합니다.
 
 ## 검증용 훅
 

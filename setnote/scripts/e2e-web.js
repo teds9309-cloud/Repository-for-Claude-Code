@@ -293,9 +293,11 @@ async function exportCsv(page) {
     ({ page, errors, context } = await newApp(browser));
     await page.goto(`${BASE}/settings`);
     await tid(page, 'settings').waitFor();
-    const exportedFile = fs.readdirSync(OUT).find((f) => f.startsWith('setnote-') && f.endsWith('.csv'));
+    // 방금 내보낸 내용 그대로 가져온다 (폴더에 남은 이전 실행의 파일을 집지 않도록)
+    const exportedFile = path.join(OUT, 'roundtrip-export.csv');
+    fs.writeFileSync(exportedFile, exported, 'utf8');
     await eventually(async () => (await text(page, 'count-workouts')) === '0');
-    msg = await importFile(page, path.join(OUT, exportedFile));
+    msg = await importFile(page, exportedFile);
     check('왕복: 새 DB로 가져오기', msg.includes('가져오기 완료'), msg);
     const exported2 = await exportCsv(page);
     check('왕복: 다시 내보낸 CSV가 동일', exported2 === exported, `${exported.length}B vs ${exported2.length}B`);
