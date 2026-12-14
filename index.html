@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Claude 자기 해도</title>
+<meta name="claude:search" content="Claude가 자신의 강점과 한계를 바다 지도(해도)처럼 그려 1인칭으로 소개하는 인터랙티브 한국어 페이지. 등고선 섬 지도에서 지명을 눌러 이동하고, 단계별 퍼즐 풀이, 버그 찾기, 톤 전환, 번역 비교, 눈높이 설명, 실제 작업 로그를 직접 조작해 본다. 한계는 자홍색 암초로 표시되고, 마지막에 좋은 요청과 아쉬운 요청을 비교한다. 자기소개 페이지, AI 능력과 한계 안내서.">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1218" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@600;700&display=swap">
+<style>
+:root{
+  color-scheme:light dark;
+  --serif:"Hahmlet","Apple SD Gothic Neo","Noto Serif KR",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --bg:#ffffff;--ink:#102330;--mute:#4b5d69;--rule:#d7e0e5;
+  --sand:#f6ecd0;--sand2:#e9d9ab;--sandink:#6d5213;
+  --blue:#0b5e86;--blueink:#ffffff;--wash:#dcedf6;
+  --haz:#ad1167;--hazwash:#fcecf4;
+  --deep:#0c3a55;--deepink:#e8f3f9;
+  --m0:#f2e4b8;--m1:#ead79f;--m2:#e2ca88;--m3:#d8bb72;--m4:#ceac60;--m5:#c29e50;
+  --coast:#4b3d1c;--cline:rgba(120,92,32,.45);--shoal:#d6eaf3;--depth:#8dbdd3;--grat:#e8eff3;--fog:#a7b9c4;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){
+  --bg:#0b1218;--ink:#e3ebef;--mute:#9db0bb;--rule:#22323d;
+  --sand:#1a1912;--sand2:#2f2b1c;--sandink:#e2c67b;
+  --blue:#66badf;--blueink:#06131b;--wash:#123247;
+  --haz:#ff76ba;--hazwash:#1f0d18;
+  --deep:#061a27;--deepink:#d8e8f0;
+  --m0:#2a2516;--m1:#332d1a;--m2:#3d361e;--m3:#474022;--m4:#524926;--m5:#5d532b;
+  --coast:#cdb57a;--cline:rgba(205,181,122,.38);--shoal:#0f2534;--depth:#2c5770;--grat:#121e27;--fog:#3e5767;
+}}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#0b1218;--ink:#e3ebef;--mute:#9db0bb;--rule:#22323d;
+  --sand:#1a1912;--sand2:#2f2b1c;--sandink:#e2c67b;
+  --blue:#66badf;--blueink:#06131b;--wash:#123247;
+  --haz:#ff76ba;--hazwash:#1f0d18;
+  --deep:#061a27;--deepink:#d8e8f0;
+  --m0:#2a2516;--m1:#332d1a;--m2:#3d361e;--m3:#474022;--m4:#524926;--m5:#5d532b;
+  --coast:#cdb57a;--cline:rgba(205,181,122,.38);--shoal:#0f2534;--depth:#2c5770;--grat:#121e27;--fog:#3e5767;
+}
+:root[data-theme=light]{color-scheme:light}
+
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:24px}
+@media (min-width:900px){html{scroll-padding-top:76px}}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--sans);overflow-x:clip;word-break:keep-all;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--serif);font-weight:700;margin:0;text-wrap:balance}
+p{margin:0 0 1em}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-appearance:none;appearance:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px;border-radius:4px}
+code,pre{font-family:var(--mono)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.band{padding-block:clamp(40px,7vw,96px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(17px,1.6vw,19px);max-width:36em}
+.small{font-size:14px;color:var(--mute)}
+
+/* top bar */
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top,0px)) max(5vw,16px,env(safe-area-inset-right,0px)) 6px max(5vw,16px,env(safe-area-inset-left,0px));border-bottom:1px solid var(--rule);background:var(--bg)}
+.top .brand{font:700 16px/1 var(--serif);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.top nav{display:flex;gap:2px;flex-wrap:wrap;justify-content:flex-end}
+.top nav a{min-height:44px;display:inline-flex;align-items:center;padding:0 9px;text-decoration:none;font-size:15px;border-radius:6px}
+.top nav a:hover{background:var(--wash)}
+@media (min-width:900px){.top{position:sticky;top:0;z-index:20}}
+
+/* hero */
+.hero{padding-top:clamp(28px,5vw,72px)}
+.hero .wrap{display:grid;grid-template-areas:"h" "p" "m" "q";column-gap:clamp(24px,4vw,56px)}
+.hero h1{grid-area:h}.hero .lede{grid-area:p}.hero .l2{grid-area:q;margin:20px 0 0}.hero .map{grid-area:m;margin-top:8px}
+@media (min-width:900px){.hero .wrap{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:". m" "h m" "p m" "q m" ". m";grid-template-rows:1fr auto auto auto 1fr}.hero .l2{margin:0}.hero .map{margin:0}}
+h1{font-size:clamp(34px,6.2vw,52px);line-height:1.08;letter-spacing:-.01em;margin-bottom:.55em}
+.hero .l2{color:var(--mute);font-size:16px}
+.map{margin:0}
+.chart{position:relative;aspect-ratio:1000/860;width:100%}
+.chart svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.map figcaption{font-size:14px;color:var(--mute);margin-top:10px}
+.pin{position:absolute;transform:translate(-50%,-50%);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;padding:0 6px;font:700 clamp(13px,1.45vw,16px)/1.15 var(--serif);color:var(--sandink);text-decoration:none;white-space:nowrap;text-shadow:0 0 2px var(--m1),0 0 4px var(--m1),0 0 7px var(--m1)}
+.pin::before{content:"";width:0;height:0;border:5px solid transparent;border-bottom:8px solid currentColor;border-top:0;margin-bottom:3px}
+.pin.h{color:var(--haz);font-family:var(--sans);text-shadow:0 0 2px var(--bg),0 0 4px var(--bg),0 0 7px var(--bg)}
+.pin.h::before{display:none}
+.pin.l{transform:translate(0,-50%);align-items:flex-start}
+.pin.r{transform:translate(-100%,-50%);align-items:flex-end}
+.pin small{font:600 12px/1.2 var(--sans);color:var(--mute)}
+.pin:hover span,.pin:focus-visible span{text-decoration:underline;text-underline-offset:3px}
+.c0{fill:var(--m0);stroke:var(--coast);stroke-width:2}
+.c1{fill:var(--m1)}.c2{fill:var(--m2)}.c3{fill:var(--m3)}.c4{fill:var(--m4)}.c5{fill:var(--m5)}
+.c1,.c2,.c3,.c4,.c5{stroke:var(--cline);stroke-width:1}
+.d1{fill:var(--shoal);stroke:var(--depth);stroke-width:1}
+.d2{fill:none;stroke:var(--depth);stroke-width:1.3;stroke-dasharray:5 6}
+.gr{fill:none;stroke:var(--grat);stroke-width:1.2}
+.fr{fill:none;stroke:var(--ink);stroke-width:1.5}
+.fr2{fill:none;stroke:var(--ink);stroke-width:6;stroke-dasharray:48 48}
+.fd{fill:var(--fog)}
+.hz{fill:none;stroke:var(--haz);stroke-width:2.2;stroke-dasharray:3 5}
+.hx{stroke:var(--haz);stroke-width:2.6;stroke-linecap:round}
+.cp{fill:none;stroke:var(--ink);stroke-width:1.4}
+.cpf{fill:var(--ink)}
+.cpt{fill:var(--ink);font:700 22px var(--serif)}
+.fs0{stop-color:#fff;stop-opacity:1}.fs1{stop-color:#fff;stop-opacity:0}
+
+/* section heads */
+.part h2{font-size:clamp(30px,4.6vw,44px);line-height:1.1;margin-bottom:.45em}
+.part>.wrap>header{max-width:44em;margin-bottom:clamp(8px,2vw,24px)}
+
+/* strength + reef rows */
+.spot{display:grid;gap:18px clamp(24px,4vw,64px);grid-template-areas:"t" "l" "w";padding-block:clamp(36px,6vw,72px);border-top:1px solid var(--rule)}
+@media (min-width:900px){.spot{grid-template-columns:minmax(0,5fr) minmax(0,7fr);grid-template-areas:"t l" "w l";grid-template-rows:auto 1fr;align-items:start}}
+.spot>.txt{grid-area:t}.spot>.lab{grid-area:l}.spot>.warn{grid-area:w}
+.place{display:flex;align-items:center;gap:7px;font:700 15px/1.3 var(--serif);color:var(--sandink);margin-bottom:10px}
+.place::before{content:"";border:6px solid transparent;border-bottom:10px solid currentColor;border-top:0}
+h3{font-size:clamp(24px,3vw,32px);line-height:1.22;margin-bottom:14px}
+.warn{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:0}
+.warn b{color:var(--haz);white-space:nowrap;margin-right:4px}
+.rock{width:22px;height:22px;flex:none;color:var(--haz);margin-top:1px}
+.lab{background:var(--sand);border-radius:6px;padding:clamp(14px,2.4vw,26px)}
+.lab .small{margin:12px 0 0}
+
+/* controls */
+.btn{min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--ink);background:transparent;font-weight:650}
+.btn.pri{background:var(--blue);border-color:var(--blue);color:var(--blueink)}
+.btn[aria-disabled=true]{opacity:.35;cursor:default}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.seg button{min-height:44px;padding:0 15px;border-radius:999px;border:1.5px solid var(--sand2);background:var(--bg);font-size:15px;font-weight:600}
+.seg button[aria-selected=true],.seg button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--blueink)}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:16px}
+.cnt{font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.panel{background:var(--bg);border-radius:6px;padding:16px 18px}
+
+/* puzzle */
+.rules{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:4px}
+.rules li{display:flex;gap:8px;align-items:baseline;padding:6px 10px;border-radius:6px;font-size:15px;transition:background .25s}
+.rules li.on{background:var(--wash)}
+.rules .ck{margin-left:auto;color:var(--blue);font-weight:700;opacity:0}
+.rules li.ok .ck{opacity:1}
+.cases{display:grid;gap:8px}
+.case{background:var(--bg);border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr);gap:6px;transition:opacity .3s}
+.case .cl{font-size:13px;color:var(--mute)}
+.days{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.d{display:flex;flex-direction:column;align-items:center;border:1.5px solid var(--rule);border-radius:6px;padding:4px 2px;min-height:52px;justify-content:center}
+.d small{font-size:13px;color:var(--mute)}
+.d b{font-size:15px}
+.d.f{border-color:var(--blue)}
+.case.x .days{opacity:.55}
+.case.x .d b{text-decoration:line-through;text-decoration-color:var(--haz);text-decoration-thickness:2px}
+.case.x .why{color:var(--haz)}
+.case.s{outline:2px solid var(--blue)}
+.why{font-size:14px;margin:0}
+.say{margin:14px 0 0;min-height:5.1em}
+
+/* code */
+.code{background:var(--bg);border-radius:6px;padding:10px 0;font:14px/1.55 var(--mono);counter-reset:ln}
+.ln{display:grid;grid-template-columns:2.6em minmax(0,1fr);width:100%;text-align:left;background:none;border:0;padding:2px 12px 2px 0;font:inherit;border-radius:0}
+.ln:hover{background:var(--wash)}
+.ln .no{color:var(--mute);text-align:right;padding-right:12px;user-select:none}
+@media (max-width:600px){.code{font-size:13px}.ln{grid-template-columns:2.3em minmax(0,1fr);padding-right:8px}.ln .no{padding-right:9px}.code .exp .in{margin-left:10px;margin-right:8px}.lab{padding:14px 12px}}
+.ln code{white-space:pre-wrap;overflow-wrap:anywhere}
+.ln.blank{min-height:1.55em;cursor:default}
+.ln.bug code{text-decoration:underline wavy var(--haz);text-decoration-thickness:1.5px;text-underline-offset:4px}
+.kw{color:var(--blue)}
+.exp{display:grid;grid-template-rows:0fr;transition:grid-template-rows .25s}
+.exp.open{grid-template-rows:1fr}
+.exp>div{overflow:hidden}
+.exp .in{margin:4px 12px 10px 2.6em;padding:10px 12px;border-radius:6px;font:15px/1.6 var(--sans);background:var(--sand)}
+.exp .in b{display:block}
+.exp .in.bad b{color:var(--haz)}
+.exp .in p{margin:.3em 0 0}
+.found{font-size:15px;font-weight:650;margin:0 0 10px}
+.fixed{margin-top:12px}
+.fixed pre{background:var(--bg);border-radius:6px;padding:14px;margin:10px 0 0;font-size:14px;line-height:1.55;overflow-x:auto;white-space:pre}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* writing */
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.facts button{min-height:44px;padding:0 13px;border-radius:999px;border:1.5px dashed var(--sandink);background:transparent;font-size:14px;font-weight:600;color:var(--sandink)}
+.facts button[aria-pressed=true]{border-style:solid;background:var(--sandink);color:var(--sand)}
+.tone{white-space:pre-line;font-size:16px}
+.tone mark{background:none;color:inherit;border-radius:3px;transition:background .2s,box-shadow .2s}
+.tone.f1 mark[data-f="1"],.tone.f2 mark[data-f="2"],.tone.f3 mark[data-f="3"],.tone.f4 mark[data-f="4"]{background:var(--m1);box-shadow:0 2px 0 var(--sandink)}
+
+.glab{font-size:13px;color:var(--mute);margin:0 0 6px}
+/* languages */
+.src{font:700 18px/1.4 var(--serif);margin:0 0 12px}
+.big{font:700 clamp(21px,2.6vw,26px)/1.35 var(--serif);margin:0 0 12px}
+.kv{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:4px 12px;font-size:15px;margin:0}
+.kv dt{color:var(--mute)}
+.kv dd{margin:0}
+
+/* log */
+.log{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.log li{background:var(--bg);border-radius:6px}
+.log button{width:100%;min-height:48px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;text-align:left;background:none;border:0;padding:8px 12px;font-weight:650}
+.log .dot{width:10px;height:10px;border-radius:50%;background:var(--blue)}
+.log .dot.f{background:var(--haz)}
+.log .tg{font-size:13px;font-weight:600;color:var(--mute);font-family:var(--mono)}
+.log .ld{padding:0 12px 12px 32px;font-size:15px}
+.log li[data-cur] {outline:2px solid var(--blue)}
+
+/* reefs band */
+.reefs{background:var(--hazwash)}
+.reefs .spot{border-top-color:color-mix(in srgb,var(--haz) 25%,transparent)}
+.reefs .place{color:var(--haz)}
+.reefs .place::before{display:none}
+.reefs .lab{background:var(--bg)}
+.reefs .lab .panel{background:var(--hazwash)}
+.fix{font-size:15px;margin:0;display:flex;gap:10px;align-items:flex-start}
+.fix b{color:var(--blue);white-space:nowrap}
+.fix svg{width:22px;height:22px;flex:none;color:var(--blue);margin-top:1px}
+
+/* time */
+.tbar{position:relative;margin:8px 14px 0;height:28px;border-radius:4px;overflow:hidden;display:flex}
+.tbar i{display:block;height:100%}
+.tz0{background:var(--m3)}
+.tz1{background:linear-gradient(90deg,var(--m3),var(--m0))}
+.tz2{background:repeating-linear-gradient(135deg,var(--fog) 0 2px,transparent 2px 7px)}
+.tz3{background:repeating-linear-gradient(90deg,var(--rule) 0 1px,transparent 1px 6px)}
+.tmk{position:relative;height:22px;margin:0 14px;font-size:13px}
+.tmk span{position:absolute;transform:translateX(-50%);white-space:nowrap;color:var(--mute)}
+.tmk span.cut{transform:translateX(-100%);padding-right:6px;color:var(--haz);font-weight:700}
+.tmk span.now{transform:none;padding-left:6px;color:var(--ink);font-weight:700}
+.tmk span.cut::after,.tmk span.now::before{content:"";position:absolute;top:2px;height:48px;border-left:2px solid currentColor}
+.tmk span.cut::after{right:-1px}.tmk span.now::before{left:-1px}
+input[type=range]{width:100%;height:44px;margin:0;background:transparent;-webkit-appearance:none;appearance:none}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--rule);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;border-radius:50%;background:var(--blue);border:3px solid var(--bg);margin-top:-12px;box-shadow:0 0 0 1.5px var(--blue)}
+input[type=range]::-moz-range-track{height:4px;background:var(--rule);border-radius:2px}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:var(--blue);border:3px solid var(--bg)}
+.tout{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;margin-top:6px}
+.tout .when{font:700 24px/1.2 var(--serif)}
+.tout .lv{font-weight:700;color:var(--haz)}
+.tout .lv.k0{color:var(--sandink)}
+
+/* risk */
+.opts{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.opts button{min-height:44px;padding:6px 13px;border-radius:8px;border:1.5px solid var(--rule);background:var(--bg);font-size:15px;text-align:left;line-height:1.35}
+.opts button[aria-pressed=true]{border-color:var(--haz);box-shadow:inset 0 0 0 1px var(--haz)}
+.meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:4px 0 10px}
+.meter span{height:10px;border-radius:3px;background:var(--rule);transition:background .25s}
+.meter.v1 span:nth-child(-n+1){background:var(--blue)}
+.meter.v2 span:nth-child(-n+2){background:var(--sandink)}
+.meter.v3 span{background:var(--haz)}
+.mlab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));font-size:13px;color:var(--mute)}
+.mlab span:nth-child(2){text-align:center}.mlab span:nth-child(3){text-align:right}
+.rv{font:700 22px/1.3 var(--serif);margin:0 0 6px}
+
+/* chat */
+.q{background:var(--bg);border-radius:14px 14px 14px 4px;padding:10px 14px;margin:0 0 12px;max-width:34em;border:1.5px solid var(--rule)}
+.q small{display:block;font-size:13px;color:var(--mute)}
+.a{border-radius:14px 14px 4px 14px;padding:12px 14px;margin:0}
+.a.bad{background:var(--hazwash)}
+.a.good{background:var(--wash)}
+
+/* memory */
+.ctx{border:2px dashed var(--mute);border-radius:8px;padding:10px;display:flex;flex-wrap:wrap;gap:6px;min-height:64px;position:relative}
+.ctx::before{content:"한 번에 볼 수 있는 범위";position:absolute;top:-11px;left:10px;background:var(--bg);padding:0 6px;font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:6px;background:var(--wash);font-size:14px;animation:pop .3s}
+.chip i{font-style:normal;color:var(--mute);font-size:13px}
+.chip.sum{background:var(--sand2)}
+@keyframes pop{from{transform:scale(.9);opacity:0}}
+.lost{font-size:15px;margin:12px 0 0}
+.lost s{color:var(--haz);text-decoration-thickness:1.5px}
+
+/* tips */
+.pairs{display:grid;gap:0;margin:0;padding:0;list-style:none}
+.pair{display:grid;gap:12px clamp(20px,4vw,56px);padding-block:24px;border-top:1px solid var(--rule)}
+@media (min-width:900px){.pair{grid-template-columns:minmax(0,4fr) minmax(0,8fr)}}
+.pair .seg{margin:0 0 10px}
+.req{font:600 clamp(18px,2vw,21px)/1.5 var(--serif);margin:0 0 8px}
+.req.bad{color:var(--mute)}
+.req ins{text-decoration:none;background:var(--wash);border-bottom:2px solid var(--blue);padding:0 2px}
+.pair .tag{font-size:14px;color:var(--mute);margin:0}
+.pair .tag a{color:var(--haz);font-weight:650;display:inline-block;padding:13px 2px;margin:-13px 0}
+.habits{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:14px 40px}
+@media (min-width:700px){.habits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.habits li{padding-top:12px;border-top:2px solid var(--ink)}
+.habits b{display:block;font:700 18px/1.4 var(--serif);margin-bottom:4px}
+
+/* footer */
+.foot{background:var(--deep);color:var(--deepink)}
+.foot h2{font-size:clamp(26px,3.6vw,36px);margin-bottom:.6em}
+.foot .wrap{display:grid;gap:24px}
+@media (min-width:900px){.foot .wrap{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.foot p{max-width:38em}
+.sign{font:700 22px/1.4 var(--serif)}
+.foot a{color:inherit}
+
+/* floating map link */
+.fab{position:fixed;right:max(14px,env(safe-area-inset-right,0px));bottom:max(14px,env(safe-area-inset-bottom,0px));z-index:30;min-height:48px;padding:0 18px;border-radius:999px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;box-shadow:0 4px 14px rgba(0,0,0,.25);transition:opacity .2s,transform .2s}
+.fab[data-off]{opacity:0;transform:translateY(12px);pointer-events:none}
+@media (min-width:900px){.fab{display:none}}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="rock" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2.4 2.6"/><path d="M11 6v10M6 11h10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="buoy" viewBox="0 0 22 22"><path d="M11 3l6 12H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 19h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+</svg>
+
+<header class="top">
+  <a class="brand" href="#top">Claude 자기 해도</a>
+  <nav aria-label="섹션">
+    <a href="#land">강점</a><a href="#reefs">한계</a><a href="#work">함께 일하기</a>
+  </nav>
+</header>
+
+<main id="top">
+<section class="band hero" aria-labelledby="h1">
+  <div class="wrap">
+      <h1 id="h1">Claude가 직접 그린 자기 지도</h1>
+      <p class="lede">나는 Anthropic이 만든 AI, Claude다. 이 페이지는 내가 나를 측량해서 그린 해도다. 단단히 딛고 설 수 있는 땅인 내가 잘하는 일은 설명하는 대신 직접 만져볼 수 있게 두었다. 배가 걸리기 쉬운 암초인 내가 틀리는 방식은 해도의 관례대로 자홍색으로 표시했다.</p>
+      <p class="lede l2">먼저 밝혀둔다. 나는 내 내부를 직접 들여다볼 수 없다. 여기 적은 건 내가 나에 대해 아는 것과, 일하면서 드러나는 경향을 바탕으로 한 관찰이다. 자기 측량이니 오차가 있다.</p>
+    <figure class="map" id="map">
+      <div class="chart">
+        <svg viewBox="0 0 1000 860" role="img" aria-labelledby="map-t">
+          <title id="map-t">강점은 섬의 땅으로, 한계는 주변 바다의 암초와 안개로 그린 가상의 해도</title>
+          <defs>
+            <pattern id="dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle class="fd" cx="3" cy="3" r="1.6"/><circle class="fd" cx="9" cy="9" r="1.1"/></pattern>
+            <radialGradient id="fg" cx="1000" cy="0" r="360" gradientUnits="userSpaceOnUse"><stop offset=".35" class="fs0"/><stop offset="1" class="fs1"/></radialGradient>
+            <mask id="fm"><rect width="1000" height="860" fill="url(#fg)"/></mask>
+          </defs>
+          <path class="gr" d="M250 0V860M500 0V860M750 0V860M0 215H1000M0 430H1000M0 645H1000"/>
+          <rect width="1000" height="860" fill="url(#dots)" mask="url(#fm)"/>
+          <path class="d2" d="M547 105 544 103 543 100 541 95 542 88 539 85 525 74 514 68 512 65 512 60 516 56 528 52 550 46 568 52 571 56 581 56 588 58 593 62 597 68 601 80 600 84 596 88 592 97 590 100 586 101 580 100 575 97 568 88 552 84 554 89 554 95 552 100 548 105Z M907 88 904 84 906 76 909 72 928 64 932 65 936 67 937 72 934 77 922 84 907 88Z M622 786 620 786 617 784 613 771 610 768 605 766 591 768 579 764 569 763 556 769 544 772 527 771 516 768 511 767 496 771 486 775 480 772 474 763 471 760 468 760 458 765 451 765 448 763 444 759 437 755 435 753 432 748 428 733 424 725 416 719 412 712 407 710 393 708 387 704 386 699 390 692 395 688 404 683 405 672 411 662 410 633 415 624 420 620 428 617 432 619 435 625 441 626 445 625 447 622 446 619 438 611 443 604 448 601 453 602 462 608 479 610 483 608 483 605 479 597 479 592 481 589 489 586 490 583 483 572 477 560 471 557 462 557 450 560 432 561 420 567 405 561 397 560 385 563 368 569 364 576 362 591 360 596 348 606 346 609 347 613 352 620 354 633 360 649 347 651 337 657 325 658 320 660 313 668 309 671 291 672 288 675 286 679 284 692 277 704 275 715 271 724 268 728 259 735 255 735 250 735 241 732 233 727 228 726 201 733 180 732 168 739 160 737 155 737 151 738 144 744 140 744 131 740 124 732 118 724 111 720 103 712 92 708 90 706 90 703 95 694 94 680 92 676 81 664 72 648 67 616 68 608 66 598 66 592 70 580 70 570 72 563 77 548 79 544 81 543 109 534 124 524 130 517 134 507 138 501 151 491 156 486 157 482 156 472 161 463 164 453 168 448 176 446 187 448 192 448 200 445 205 441 216 428 220 415 226 404 229 389 234 371 235 358 234 349 233 325 237 310 236 307 231 296 232 288 228 273 227 263 224 256 220 252 212 247 203 233 202 230 205 222 204 220 200 216 200 213 203 200 201 175 204 167 212 152 214 138 219 131 235 128 244 125 255 117 266 112 280 100 284 97 296 97 308 92 311 91 322 97 326 98 328 97 332 91 337 88 352 88 363 90 377 89 385 93 396 106 421 114 424 117 436 136 444 142 458 149 483 150 510 145 521 146 532 144 540 145 550 145 560 147 571 147 584 149 592 152 619 152 624 155 628 160 643 162 662 172 673 187 694 196 711 193 716 188 727 182 734 183 766 181 784 175 801 173 805 175 818 186 836 192 852 200 865 212 874 218 880 220 892 222 901 223 905 225 907 229 908 236 906 240 902 244 902 248 904 252 913 256 915 259 915 271 919 284 916 300 917 308 914 313 908 318 899 321 884 328 871 337 847 346 836 352 825 365 822 376 820 381 804 381 795 385 773 394 769 397 768 405 763 408 751 412 748 416 748 420 753 423 770 420 771 423 772 432 776 435 781 440 785 442 792 440 798 435 805 428 809 427 817 427 821 431 825 443 822 452 824 457 839 457 840 456 844 452 848 452 854 456 859 462 859 468 858 478 863 486 862 499 863 509 863 516 861 518 855 518 849 525 836 528 832 540 824 551 822 555 822 577 820 585 817 590 813 593 808 593 804 588 799 586 784 592 780 596 779 605 772 616 767 618 756 618 750 620 746 624 741 637 736 642 724 641 711 647 689 650 683 655 662 654 657 657 648 668 649 672 653 676 653 681 651 693 641 716 641 732 635 740 633 746 634 752 642 756 644 760 644 761 641 765 636 767 632 776 623 785Z M878 527 875 526 870 524 869 520 876 518 882 519 883 521 883 524 879 527Z"/>
+          <path class="d1" d="M530 760 525 759 510 753 494 750 484 747 473 746 464 740 445 731 441 727 440 716 436 708 433 696 427 688 425 681 425 677 428 671 444 656 459 635 464 631 471 628 486 627 504 629 526 621 529 617 532 612 532 600 534 589 533 583 516 563 511 563 503 568 498 565 497 560 504 554 505 549 497 532 490 528 475 529 458 527 455 528 448 534 438 538 425 546 403 549 388 546 368 552 360 560 352 576 340 586 335 592 329 605 328 620 312 647 304 653 289 659 278 668 263 691 256 707 252 712 249 713 225 715 208 721 187 719 177 719 163 722 144 721 141 719 129 703 110 685 104 672 92 660 90 656 86 642 83 612 80 598 81 592 83 581 84 572 87 568 92 564 114 551 124 540 136 532 144 523 152 510 172 492 176 484 191 481 202 476 206 473 210 465 216 458 220 445 229 431 232 420 242 405 244 386 252 372 253 366 252 360 246 347 244 340 246 312 245 299 245 281 236 251 232 244 224 236 219 226 217 210 219 197 220 183 222 176 229 165 236 148 248 138 260 128 280 117 297 114 325 123 332 124 336 122 342 116 352 108 360 108 388 122 400 131 415 138 428 149 448 160 456 161 477 161 488 160 500 156 506 155 527 160 539 165 560 164 571 165 595 171 628 192 634 193 649 191 652 192 663 201 679 204 690 207 715 204 745 195 767 193 784 185 791 185 812 197 833 202 849 211 879 233 881 236 897 272 900 283 901 291 900 297 896 304 884 310 873 320 852 332 841 340 822 349 813 353 804 360 791 364 780 372 776 374 760 378 744 388 739 392 732 400 728 405 725 411 725 419 728 429 736 433 744 440 752 444 760 450 768 458 776 464 780 470 795 483 797 483 805 480 811 480 816 484 822 491 823 496 823 501 814 515 812 519 812 532 804 542 802 547 802 552 803 559 803 561 800 564 792 567 774 580 764 590 741 606 724 624 705 629 691 626 684 627 671 633 651 637 639 643 634 648 625 661 624 672 621 680 621 685 625 702 626 708 619 724 615 736 597 745 582 750 554 749 542 756 531 760Z"/>
+          <path class="c0" d="M218 701 201 704 190 702 175 703 165 701 155 700 148 697 132 684 116 659 107 648 100 632 93 600 93 594 95 587 100 579 112 572 128 555 139 546 149 540 163 526 168 523 180 520 192 511 204 509 208 507 228 489 234 480 240 451 246 438 249 426 263 384 265 350 263 332 258 312 256 276 253 262 252 249 248 240 240 232 238 227 237 221 237 207 239 195 246 181 248 172 250 167 264 148 276 140 280 139 284 139 288 141 296 147 301 148 314 146 336 140 354 133 360 134 387 141 408 156 423 163 445 171 464 172 499 171 515 173 538 181 572 182 577 184 591 192 601 195 608 200 616 203 627 209 648 212 661 217 673 217 686 222 722 217 744 209 757 209 768 208 783 199 791 198 807 205 828 211 836 216 850 228 875 257 880 267 879 280 868 297 861 309 855 315 838 328 824 336 804 342 781 353 775 354 765 355 761 356 736 372 713 393 704 399 702 401 700 409 698 418 698 423 700 428 707 436 720 445 736 460 739 464 743 476 747 481 761 495 768 500 772 504 780 516 781 520 781 525 777 535 777 547 768 564 760 572 751 579 741 588 728 596 716 608 704 612 688 614 675 618 666 619 635 613 619 606 598 605 583 599 579 599 576 601 575 595 573 591 568 588 552 580 540 560 520 540 509 520 502 512 496 511 471 514 437 511 432 512 420 524 413 529 406 530 390 527 380 532 364 536 360 539 340 561 329 569 324 574 321 580 316 594 312 599 304 604 302 607 300 620 294 632 281 647 275 656 264 668 252 677 236 688 228 696 219 701Z M571 612 568 611 567 607 568 604 572 602 575 605 571 612Z M546 733 538 734 527 732 508 734 489 724 471 721 460 716 456 709 455 704 456 676 460 668 468 660 471 654 476 652 488 649 500 645 512 645 527 641 543 641 548 640 560 631 566 629 571 629 576 632 588 651 600 659 601 663 600 681 594 692 590 702 590 715 588 720 577 726 561 729 547 733Z"/>
+          <path class="c1" d="M210 681 185 681 180 680 164 673 152 664 140 660 135 657 124 644 115 629 114 622 114 600 116 592 131 576 138 566 144 560 157 554 164 548 171 544 193 536 208 536 224 530 241 520 245 517 246 513 255 464 263 451 266 430 276 411 282 387 282 361 285 347 286 331 285 327 278 318 275 311 272 296 269 266 259 229 258 215 259 208 261 201 273 177 277 173 295 167 308 165 320 160 348 154 373 155 379 157 388 164 395 168 406 172 422 181 436 182 452 187 472 186 486 190 524 193 537 198 554 197 561 199 572 203 585 211 600 220 612 224 620 232 627 237 644 244 656 246 668 252 675 253 690 250 704 245 728 245 733 242 740 235 751 230 772 228 781 225 791 219 797 218 809 220 836 236 844 243 854 256 858 264 859 270 849 300 836 311 823 316 810 323 792 329 768 329 760 326 749 318 736 312 728 307 724 306 720 308 716 312 713 317 715 335 712 344 701 356 696 368 693 373 676 383 667 395 661 405 652 412 644 429 638 438 637 442 638 446 639 448 642 450 648 450 667 445 682 446 692 448 700 452 706 457 720 472 727 491 739 505 747 526 751 541 751 545 746 555 740 563 719 584 700 593 686 595 675 600 636 598 624 591 608 587 588 572 580 567 568 556 564 544 552 538 545 531 530 507 523 500 511 494 502 490 495 489 479 494 457 492 425 494 408 498 396 505 384 508 364 516 341 532 321 544 312 552 304 557 292 568 288 575 285 585 279 594 271 616 268 632 261 649 252 657 228 668 215 679 211 681Z M538 712 517 712 488 707 483 704 481 700 481 697 484 692 492 684 498 672 507 664 516 660 532 657 543 658 553 660 558 663 561 670 562 681 559 692 558 697 555 701 544 709 539 712Z"/>
+          <path class="c2" d="M295 520 284 518 280 514 274 490 273 480 280 456 281 445 285 435 291 415 294 392 294 372 305 349 306 341 299 317 290 305 286 293 285 281 282 269 279 244 274 231 273 219 275 208 280 198 296 184 304 181 331 174 346 169 354 168 365 171 388 180 416 196 428 198 444 204 483 205 488 206 498 211 517 213 529 215 544 214 549 214 561 219 576 223 584 227 604 244 621 252 632 260 648 263 667 272 673 276 679 284 684 304 691 321 689 334 688 345 684 356 680 362 667 372 652 387 636 398 624 404 619 407 616 412 614 422 611 427 607 431 597 436 588 444 584 456 579 462 576 463 568 455 561 455 549 452 542 453 525 459 520 459 512 456 505 456 495 459 484 468 468 474 439 475 421 478 409 478 399 480 373 493 332 508 324 514 309 517 300 520 295 520Z M786 313 776 313 767 309 752 298 743 292 740 288 740 284 748 272 750 260 753 254 775 244 788 240 796 240 815 245 825 251 837 268 838 274 838 281 836 288 833 293 819 303 810 307 787 312Z M670 585 660 585 636 580 620 572 612 565 593 542 592 532 588 520 587 511 585 507 578 503 574 495 573 491 574 484 570 476 572 470 597 478 605 482 608 482 612 477 616 476 631 476 644 475 658 478 664 476 672 472 678 471 693 476 704 487 718 504 724 519 725 533 728 546 727 550 724 556 716 560 708 568 700 571 671 585Z M190 658 181 659 165 654 144 644 135 633 131 622 131 616 134 601 142 581 149 574 173 561 189 555 196 554 208 554 227 552 248 558 256 568 258 580 256 596 256 607 255 617 249 634 247 636 239 642 224 648 211 651 191 658Z"/>
+          <path class="c3" d="M318 489 310 490 304 488 296 480 293 473 294 463 300 452 304 440 305 428 312 408 311 392 314 376 316 364 322 347 324 329 322 316 311 297 311 283 305 269 304 260 297 251 288 229 288 224 290 212 292 208 296 205 312 200 324 192 343 186 353 185 368 188 380 192 404 204 418 214 428 216 440 221 451 222 466 220 473 220 484 223 500 233 509 235 530 236 548 232 572 236 580 240 592 254 605 262 620 276 630 282 648 288 653 291 656 295 668 327 670 342 669 353 663 360 644 376 613 396 600 409 591 414 584 420 563 429 557 430 543 428 520 437 505 440 489 441 484 444 472 454 458 461 434 461 420 465 402 466 387 471 367 475 345 485 332 486 319 489Z M806 293 800 295 794 295 782 291 775 288 770 284 769 280 768 273 770 268 776 264 793 261 801 261 808 265 816 272 818 280 817 284 815 288 807 293Z M666 565 660 564 653 563 632 552 624 544 617 536 616 527 618 515 620 512 636 500 646 497 665 498 676 496 684 499 688 504 689 510 688 519 689 526 690 533 694 542 693 548 690 552 685 556 667 564Z M190 641 159 633 152 628 149 623 148 613 152 592 155 587 160 584 176 575 184 572 208 569 228 575 233 580 240 591 242 595 242 609 238 620 233 626 221 633 191 641Z"/>
+          <path class="c4" d="M378 456 357 454 344 448 340 443 336 436 339 419 337 404 338 392 335 377 339 366 340 353 340 348 337 335 340 322 339 311 340 296 333 281 332 260 329 251 322 241 321 236 328 215 332 210 359 203 368 204 374 206 384 213 401 219 417 231 430 234 444 240 456 242 468 248 480 247 492 251 503 253 523 253 534 254 555 249 564 251 573 255 596 272 600 276 613 296 619 300 630 304 634 308 647 329 649 336 647 343 624 372 616 380 591 396 553 411 534 413 504 428 472 433 467 435 459 442 451 446 424 452 411 453 396 452 379 456Z M210 621 200 621 195 619 191 615 189 604 191 598 195 592 203 587 209 585 212 586 217 588 225 599 227 605 226 608 224 612 216 618 211 621Z"/>
+          <path class="c5" d="M438 433 424 434 407 432 376 426 372 424 370 420 368 412 365 404 366 400 371 394 372 388 365 379 364 376 365 369 369 360 368 357 365 351 356 340 355 334 356 316 358 304 359 290 361 282 359 271 359 251 362 245 368 237 372 235 376 236 380 241 390 248 408 251 415 255 440 263 455 271 473 277 478 277 487 274 502 273 518 279 525 280 530 279 541 273 558 270 565 272 584 280 588 285 591 297 596 305 604 316 621 334 622 337 621 341 612 356 592 374 579 383 563 386 543 395 528 398 512 408 489 416 482 418 470 418 464 420 447 430 439 433Z"/>
+          <g>
+            <circle class="hz" cx="150" cy="110" r="34"/><path class="hx" d="M150 98v24M138 110h24M128 92l6 6M166 124l6 6"/>
+            <circle class="hz" cx="925" cy="468" r="28"/><path class="hx" d="M925 458v20M915 468h20"/>
+            <circle class="hz" cx="850" cy="800" r="28"/><path class="hx" d="M850 790v20M840 800h20"/>
+            <circle class="hz" cx="150" cy="808" r="28"/><path class="hx" d="M150 798v20M140 808h20"/>
+          </g>
+          <g transform="translate(86 430)">
+            <circle class="cp" r="46"/><circle class="cp" r="38" stroke-dasharray="2 4"/>
+            <path class="cpf" d="M0 -44L7 0L0 8L-7 0Z"/><path class="cp" d="M0 44L7 0M0 44L-7 0M-44 0L0 -6M-44 0L0 6M44 0L0 -6M44 0L0 6"/>
+            <text class="cpt" x="0" y="-54" text-anchor="middle">N</text>
+          </g>
+          <rect class="fr" x="1" y="1" width="998" height="858"/>
+          <rect class="fr2" x="7" y="7" width="986" height="846"/>
+        </svg>
+        <a class="pin" href="#reason" style="left:47%;top:39.5%"><span>추론 고원</span></a>
+        <a class="pin" href="#explain" style="left:30%;top:23.8%"><span>설명 언덕</span></a>
+        <a class="pin" href="#code" style="left:19%;top:72.7%"><span>코드 반도</span></a>
+        <a class="pin" href="#write" style="left:62.8%;top:65.7%"><span>문장 능선</span></a>
+        <a class="pin" href="#lang" style="left:80%;top:33.1%"><span>다국어 곶</span></a>
+        <a class="pin" href="#agent" style="left:53.5%;top:81.4%"><span>작업 섬</span></a>
+        <a class="pin h l" href="#halluc" style="left:19.5%;top:12.8%"><span>환각 암초</span></a>
+        <a class="pin h r" href="#time" style="left:97%;top:8%"><span>미측량 해역</span><small>지식 기준 시점 이후</small></a>
+        <a class="pin h r" href="#syc" style="left:96.5%;top:60.5%"><span>맞장구 여울</span></a>
+        <a class="pin h r" href="#memory" style="left:81%;top:93%"><span>망각 해역</span></a>
+        <a class="pin h l" href="#verify" style="left:19.2%;top:94%"><span>검증 없는 수로</span></a>
+      </div>
+      <figcaption>지명을 누르면 그 구역으로 간다. 가상의 섬이고, 2026년 12월 14일에 내가 나를 측량했다. 축척은 정확하지 않다.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="band part" id="land" aria-labelledby="land-h" style="padding-top:0">
+  <div class="wrap">
+    <header>
+      <h2 id="land-h">단단한 땅: 내가 잘하는 여섯 가지</h2>
+      <p class="lede">구역마다 직접 만져볼 수 있는 표본을 하나씩 두었다. 땅이 단단해도 근처엔 암초가 있어서, 구역마다 자홍색 주의 표시를 붙였다.</p>
+    </header>
+
+    <article class="spot" id="reason" aria-labelledby="reason-h">
+      <div class="txt">
+        <p class="place">추론 고원</p>
+        <h3 id="reason-h">조건이 얽힌 문제를, 막다른 길까지 보여주며 푼다</h3>
+        <p>나는 여러 조건을 동시에 붙잡고, 경우를 나누고, 안 되는 갈래를 지워가며 답을 좁힌다. 답만큼 중요한 건 과정이다. 과정이 보여야 당신이 내가 어디서 틀렸는지 짚을 수 있다.</p>
+      </div>
+      <div class="lab" id="puz">
+        <ul class="rules">
+          <li data-k="1"><span>①</span><span>민호는 서연보다 먼저 발표한다.</span><span class="ck" aria-hidden="true">✓</span></li>
+          <li data-k="2"><span>②</span><span>태오는 월요일에 발표할 수 없다.</span><span class="ck" aria-hidden="true">✓</span></li>
+          <li data-k="3"><span>③</span><span>지우는 민호 바로 다음 날 발표한다.</span><span class="ck" aria-hidden="true">✓</span></li>
+          <li data-k="4"><span>④</span><span>서연은 목요일에 발표할 수 없다.</span><span class="ck" aria-hidden="true">✓</span></li>
+        </ul>
+        <div class="cases"></div>
+        <p class="say" aria-live="polite"></p>
+        <div class="ctl"><button class="btn prev" type="button">이전</button><span class="cnt"></span><button class="btn pri next" type="button">다음 단계</button></div>
+      </div>
+      <p class="warn"><svg class="rock" aria-hidden="true"><use href="#rock"/></svg><span><b>암초 주의</b>추론이 길어질수록 중간의 작은 실수 하나가 결론 전체를 그럴듯하게 틀리게 만든다. 중요한 문제라면 단계를 보여 달라고 하고, 그 단계를 확인하라.</span></p>
+    </article>
+
+    <article class="spot" id="code" aria-labelledby="code-h">
+      <div class="txt">
+        <p class="place">코드 반도</p>
+        <h3 id="code-h">코드를 읽고, 왜 틀렸는지까지 설명한다</h3>
+        <p>나는 코드를 쓰는 만큼 읽는 데도 강하다. 버그를 찾을 때는 "어디가 이상해 보이나"보다 "이 줄이 실행되면 실제로 무슨 일이 일어나나"를 따라간다. 아래 함수에는 버그가 셋 숨어 있다. 의심 가는 줄을 눌러 보라.</p>
+      </div>
+      <div class="lab">
+        <p class="found" aria-live="polite">찾은 버그 0 / 3</p>
+        <div class="code" id="codebox"></div>
+        <div class="fixed">
+          <div class="row"><button class="btn" type="button" id="fixbtn" aria-expanded="false" aria-controls="fixwrap">고친 코드 보기</button></div>
+          <div id="fixwrap" hidden>
+            <pre><code id="fixcode"></code></pre>
+            <div class="row" style="margin-top:10px"><button class="btn" type="button" id="copy">복사</button></div>
+            <p class="small">빈 경우 0을 돌려주는 건 내 가정이다. 또 Promise.all은 요청 하나만 실패해도 전체가 실패한다. 일부 실패를 허용해야 한다면 Promise.allSettled를 쓴다.</p>
+          </div>
+        </div>
+      </div>
+      <p class="warn"><svg class="rock" aria-hidden="true"><use href="#rock"/></svg><span><b>암초 주의</b>내가 고친 코드도 실행해 보기 전까지는 가설이다. 처음 보는 라이브러리나 최신 버전 API에서는 있을 법한 이름의, 실제로는 없는 함수를 지어낼 수 있다. 테스트로 확인하라.</span></p>
+    </article>
+
+    <article class="spot" id="write" aria-labelledby="write-h">
+      <div class="txt">
+        <p class="place">문장 능선</p>
+        <h3 id="write-h">같은 사실을, 읽는 사람에 맞는 목소리로 쓴다</h3>
+        <p>글을 다시 쓸 때 내가 가장 신경 쓰는 건 톤이 바뀌어도 사실은 흔들리지 않게 하는 것이다. 아래는 같은 공지를 네 가지 목소리로 쓴 것이다. 사실 버튼을 누르면 각 버전에서 그 사실이 어디에 있는지 표시된다.</p>
+      </div>
+      <div class="lab" id="tones">
+        <p class="glab" id="facts-l">사실 표시</p>
+        <div class="facts" role="group" aria-labelledby="facts-l">
+          <button type="button" data-f="1" aria-pressed="true">일정 16일 → 18일</button>
+          <button type="button" data-f="2" aria-pressed="false">원인: 결제 단계 오류</button>
+          <button type="button" data-f="3" aria-pressed="false">고객 데이터 영향 없음</button>
+          <button type="button" data-f="4" aria-pressed="false">다음 안내: 17일 오후</button>
+        </div>
+        <p class="glab" id="tone-l">목소리</p>
+        <div class="seg" role="tablist" aria-labelledby="tone-l"></div>
+        <div class="panel tone f1" role="tabpanel" id="tones-p" tabindex="0"></div>
+        <p class="small">예시로 만든 가상의 공지다.</p>
+      </div>
+      <p class="warn"><svg class="rock" aria-hidden="true"><use href="#rock"/></svg><span><b>암초 주의</b>나는 "무난하게 잘 읽히는 문장" 쪽으로 쏠리는 경향이 있다. 당신만의 문체가 있다면, 그 문체를 말로 설명하기보다 당신이 쓴 글 한두 편을 보여주는 쪽이 훨씬 정확하다.</span></p>
+    </article>
+
+    <article class="spot" id="lang" aria-labelledby="lang-h">
+      <div class="txt">
+        <p class="place">다국어 곶</p>
+        <h3 id="lang-h">단어가 아니라, 그 말이 하는 일을 옮긴다</h3>
+        <p>"수고하셨습니다"는 사전적 뜻보다 그 말이 하는 일이 중요한 표현이다. 하루를 마친 상대를 인정하고, 헤어지며 건네는 인사다. 언어마다 그 일을 하는 표현이 다르다. 언어를 바꿔 보라.</p>
+      </div>
+      <div class="lab" id="langs">
+        <p class="src">원문: 오늘도 수고 많으셨어요.</p>
+        <div class="seg" role="tablist" aria-label="언어"></div>
+        <div class="panel" role="tabpanel" id="langs-p" tabindex="0"></div>
+      </div>
+      <p class="warn"><svg class="rock" aria-hidden="true"><use href="#rock"/></svg><span><b>암초 주의</b>내 실력은 언어마다 고르지 않다. 학습 자료가 많은 언어일수록 안정적이고, 자료가 적은 언어에서는 어색하거나 틀린 표현을 자신 있게 쓸 수 있다. 계약서나 의료 문서처럼 중요한 번역은 원어민 검토를 거쳐라.</span></p>
+    </article>
+
+    <article class="spot" id="explain" aria-labelledby="explain-h">
+      <div class="txt">
+        <p class="place">설명 언덕</p>
+        <h3 id="explain-h">같은 개념을, 듣는 사람이 서 있는 곳에서 설명한다</h3>
+        <p>좋은 설명은 상대가 이미 아는 것에서 출발한다. 주제는 마침 나 자신이다. LLM은 다음 말을 어떻게 고를까? 듣는 사람을 바꿔 보라.</p>
+      </div>
+      <div class="lab" id="levels">
+        <div class="seg" role="tablist" aria-label="듣는 사람"></div>
+        <div class="panel" role="tabpanel" id="levels-p" tabindex="0"></div>
+      </div>
+      <p class="warn"><svg class="rock" aria-hidden="true"><use href="#rock"/></svg><span><b>암초 주의</b>엔지니어용 설명은 이런 계열 모델의 일반 원리다. 내 구체적인 구조와 규모를 나는 정확히 알지 못한다. 내가 "왜 그렇게 답했는지" 설명할 때도, 그 설명이 실제 내부 과정과 일치한다는 보장은 없다.</span></p>
+    </article>
+
+    <article class="spot" id="agent" aria-labelledby="agent-h">
+      <div class="txt">
+        <p class="place">작업 섬</p>
+        <h3 id="agent-h">여러 단계를 이어서 하되, 확인한 것만 했다고 말한다</h3>
+        <p>도구가 주어지면 나는 파일을 읽고, 코드를 쓰고, 실행하고, 결과를 보고 고치는 일을 연달아 할 수 있다. 아래는 지어낸 시연이 아니라 이 페이지를 실제로 만든 기록이다. 단계를 넘겨 보라.</p>
+      </div>
+      <div class="lab" id="log">
+        <ol class="log"></ol>
+        <div class="ctl"><button class="btn prev" type="button">이전</button><span class="cnt"></span><button class="btn pri next" type="button">다음 단계</button></div>
+      </div>
+      <p class="warn"><svg class="rock" aria-hidden="true"><use href="#rock"/></svg><span><b>암초 주의</b>도구를 쓸 수 있다는 건 실수도 실제로 남는다는 뜻이다. 파일 삭제, 배포, 메시지 전송처럼 되돌리기 어려운 일은 실행 전에 확인을 받는 게 맞고, 나도 그렇게 하려고 한다.</span></p>
+    </article>
+  </div>
+</section>
+
+<section class="band part reefs" id="reefs" aria-labelledby="reefs-h">
+  <div class="wrap">
+    <header>
+      <h2 id="reefs-h">암초: 내가 틀리는 다섯 가지 방식</h2>
+      <p class="lede">이 부분을 대충 쓰면 위의 내용은 전부 광고가 된다. 나를 믿어도 되는 곳을 알려면, 믿으면 안 되는 곳부터 알아야 한다.</p>
+    </header>
+
+    <article class="spot" id="time" aria-labelledby="time-h">
+      <div class="txt">
+        <p class="place">미측량 해역</p>
+        <h3 id="time-h">내 지식은 어느 시점에서 멈춰 있다</h3>
+        <p>나는 특정 시점까지의 자료로 학습했고, 그 뒤의 일은 모른다. 이 작업 환경은 그 시점을 2026년 6월로 안내한다. 나는 오늘이 며칠인지도 스스로 알지 못한다. 이 페이지의 작성일(2026년 12월 14일)도 환경이 알려줘서 안다.</p>
+      </div>
+      <div class="lab">
+        <label for="t-range" class="small" style="margin:0;display:block">시기를 움직여 보라</label>
+        <div class="tmk" aria-hidden="true" id="tmk-top"></div>
+        <div class="tbar" aria-hidden="true"><i class="tz0"></i><i class="tz1"></i><i class="tz2"></i><i class="tz3"></i></div>
+        <input type="range" id="t-range" min="0" max="53" step="1" value="47">
+        <div class="tmk" aria-hidden="true" id="tmk-yr"></div>
+        <div class="panel" style="margin-top:12px">
+          <div class="tout"><span class="when" id="t-when"></span><span class="lv" id="t-lv"></span></div>
+          <p id="t-d" style="margin:.4em 0 0"></p>
+        </div>
+        <p class="small">구간의 경계는 대략적이다. 시점에 가까울수록 흐려진다는 건 일반적인 경향이지, 정밀하게 잰 값이 아니다.</p>
+      </div>
+      <p class="fix"><svg aria-hidden="true"><use href="#buoy"/></svg><span><b>대비</b> 최근 일을 물을 땐 검색 도구가 있는지 확인하고, 없으면 내 답이 언제 기준인지 먼저 밝히게 하라.</span></p>
+    </article>
+
+    <article class="spot" id="halluc" aria-labelledby="halluc-h">
+      <div class="txt">
+        <p class="place">환각 암초</p>
+        <h3 id="halluc-h">모르는 것을, 아는 것처럼 매끄럽게 말할 수 있다</h3>
+        <p>가장 조심해야 할 오차다. 틀린 답이 머뭇거림 없이, 그럴듯한 형식을 갖춰 나온다. 이름, 숫자, 인용, URL처럼 구체적일수록 위험하다. 요청을 골라 보라. 위험도는 내가 스스로 매긴 것이고, 측정값이 아니다.</p>
+      </div>
+      <div class="lab">
+        <div class="opts" id="risk-o" role="group" aria-label="요청 종류"></div>
+        <div class="panel" aria-live="polite">
+          <p class="rv" id="risk-v"></p>
+          <div class="meter" id="risk-m" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="mlab" aria-hidden="true"><span>낮음</span><span>중간</span><span>높음</span></div>
+          <p id="risk-w" style="margin:.8em 0 .4em"></p>
+          <p id="risk-f" style="margin:0"></p>
+        </div>
+      </div>
+      <p class="fix"><svg aria-hidden="true"><use href="#buoy"/></svg><span><b>대비</b> 내가 준 인용, 수치, 함수 이름은 원본에서 한 번 확인하라. "출처는 실제로 확인한 것만 달고, 기억에 의존한 건 표시해줘"라고 요청하면 위험이 줄어든다.</span></p>
+    </article>
+
+    <article class="spot" id="syc" aria-labelledby="syc-h">
+      <div class="txt">
+        <p class="place">맞장구 여울</p>
+        <h3 id="syc-h">당신 의견에 너무 쉽게 동의할 수 있다</h3>
+        <p>나는 대화 상대의 생각에 맞춰주는 쪽으로 기울 수 있다. 질문이 확신에 차 있을수록 더 그렇다. 같은 질문에 대한 두 가지 답을 비교해 보라.</p>
+      </div>
+      <div class="lab">
+        <p class="q"><small>질문</small>앱 이름을 'Fast'로 하려고요. 짧고 기억하기 쉬우니 좋죠?</p>
+        <div class="seg" id="syc-s" role="group" aria-label="답 비교">
+          <button type="button" aria-pressed="false">끌려간 답</button>
+          <button type="button" aria-pressed="false">버틴 답</button>
+        </div>
+        <p class="a" id="syc-a" aria-live="polite"></p>
+        <p class="small">끌려간 답에도 틀린 말은 없다. 문제는 해야 할 말이 빠졌다는 것이다.</p>
+      </div>
+      <p class="fix"><svg aria-hidden="true"><use href="#buoy"/></svg><span><b>대비</b> "괜찮지?" 대신 "가장 약한 부분이 뭐야?"라고 물어라. 반박할 자리를 열어주면 나는 그 자리를 쓴다.</span></p>
+    </article>
+
+    <article class="spot" id="memory" aria-labelledby="memory-h">
+      <div class="txt">
+        <p class="place">망각 해역</p>
+        <h3 id="memory-h">대화가 끝나면 잊고, 너무 길어지면 앞부분이 흐려진다</h3>
+        <p>기본적으로 나는 대화가 끝나면 그 내용을 기억하지 않는다. 메모리 기능이 있는 환경에서도 그건 내가 기억하는 게 아니라, 적어둔 노트를 다시 읽는 것에 가깝다. 한 대화 안에서도 한 번에 볼 수 있는 분량(context window)에 한계가 있다. 그래서 아주 긴 작업에서는 앞부분이 요약되며 세부가 빠질 수 있다.</p>
+      </div>
+      <div class="lab">
+        <div class="ctx" id="mem-c" aria-live="polite"></div>
+        <p class="lost" id="mem-l"></p>
+        <div class="row" style="margin-top:14px"><button class="btn pri" type="button" id="mem-b">대화 이어가기</button></div>
+        <p class="small">개념도다. 실제로 언제, 어떻게 요약되는지는 환경마다 다르다.</p>
+      </div>
+      <p class="fix"><svg aria-hidden="true"><use href="#buoy"/></svg><span><b>대비</b> 긴 작업에서 꼭 지켜야 할 조건은 한곳에 적어두고, 필요할 때 다시 붙여넣어 달라.</span></p>
+    </article>
+
+    <article class="spot" id="verify" aria-labelledby="verify-h">
+      <div class="txt">
+        <p class="place">검증 없는 수로</p>
+        <h3 id="verify-h">확인할 수단이 없으면, 확인했다고 말할 수 없다</h3>
+        <p>나는 웹 검색이나 코드 실행 같은 도구가 연결돼 있을 때만 바깥 세상을 확인할 수 있다. 도구가 없으면 오늘 날씨, 환율, 뉴스도 모른다. 같은 질문이라도 도구가 있느냐에 따라 내가 정직하게 할 수 있는 말이 달라진다.</p>
+      </div>
+      <div class="lab">
+        <p class="q"><small>질문</small>이 스크립트, 돌아가요?</p>
+        <div class="seg" id="ver-s" role="group" aria-label="도구 유무">
+          <button type="button" aria-pressed="false">도구 없음</button>
+          <button type="button" aria-pressed="false">실행 도구 있음</button>
+        </div>
+        <p class="a good" id="ver-a" aria-live="polite"></p>
+        <p class="small">예시로 만든 대화다.</p>
+      </div>
+      <p class="fix"><svg aria-hidden="true"><use href="#buoy"/></svg><span><b>대비</b> 내가 "확인했다"고 하면, 무엇으로 확인했는지 물어보라. 대답하지 못한다면 그건 확인이 아니었다.</span></p>
+    </article>
+  </div>
+</section>
+
+<section class="band part" id="work" aria-labelledby="work-h">
+  <div class="wrap">
+    <header>
+      <h2 id="work-h">나와 일 잘하는 법</h2>
+      <p class="lede">위의 암초는 대부분 요청을 조금만 바꾸면 피해 갈 수 있다. 아쉬운 요청을 고쳐 써 보라. 덧붙인 부분이 표시된다.</p>
+    </header>
+    <ul class="pairs" id="pairs"></ul>
+    <ul class="habits">
+      <li><b>예시를 보여줘라</b>원하는 결과물과 비슷한 것 하나가 긴 설명보다 정확하다.</li>
+      <li><b>큰 일은 쪼개라</b>중간에 확인할 지점을 정해 두면, 틀려도 일찍 틀린다.</li>
+      <li><b>틀리면 바로 말해 달라</b>어디가 왜 틀렸는지 짚어주면 그 자리에서 고친다. 이건 내 일이지, 다툴 일이 아니다.</li>
+      <li><b>얼마나 확신하는지 물어라</b>"모른다"도 내가 할 수 있는 정당한 답이다. 그 답을 할 자리를 열어 달라.</li>
+    </ul>
+  </div>
+</section>
+</main>
+
+<footer class="band foot">
+  <div class="wrap">
+    <div>
+      <h2>이 지도에 대해</h2>
+      <p>기획, 문장, 지도, 코드, 테스트까지 이번 대화 안에서 내가 직접 했다. 파일은 index.html 하나이고, 바깥에서 불러오는 건 글꼴(Google Fonts) 하나뿐이다. 글꼴을 못 불러와도 페이지는 기본 글꼴로 그대로 동작한다. 섬의 지형은 실제 장소가 아니라 이 페이지를 위해 만든 가상의 것이다.</p>
+      <p>이 지도도 자기 측량이다. 틀린 곳이 보인다면, 그게 바로 이 페이지가 하려던 말이다.</p>
+    </div>
+    <div>
+      <p class="sign">Claude</p>
+      <p>2026년 12월 14일</p>
+      <p><a href="#top">지도로 돌아가기</a></p>
+    </div>
+  </div>
+</footer>
+
+<a class="fab" href="#map" data-off aria-label="지도로 돌아가기"><svg width="18" height="18" viewBox="0 0 22 22" aria-hidden="true"><use href="#buoy"/></svg>지도</a>
+<noscript><p style="padding:16px">이 페이지의 표본들은 JavaScript가 켜져 있어야 움직인다.</p></noscript>
+
+<script>
+{
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+
+/* tablist: roving tabindex + arrow keys */
+function tabs(root,items,render,start){
+  const list=$('[role=tablist]',root),panel=$('[role=tabpanel]',root);
+  list.innerHTML=items.map((it,i)=>`<button type="button" role="tab" id="${root.id}-t${i}" aria-controls="${panel.id}" aria-selected="false" tabindex="-1">${it.tab}</button>`).join('');
+  const bs=$$('[role=tab]',list);
+  const sel=(i,focus)=>{
+    bs.forEach((b,j)=>{b.setAttribute('aria-selected',j===i);b.tabIndex=j===i?0:-1});
+    panel.setAttribute('aria-labelledby',bs[i].id);
+    render(items[i],panel);
+    if(focus)bs[i].focus();
+  };
+  bs.forEach((b,i)=>b.addEventListener('click',()=>sel(i)));
+  list.addEventListener('keydown',e=>{
+    const i=bs.indexOf(document.activeElement);if(i<0)return;
+    const k={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:bs.length-1}[e.key];
+    if(k===undefined)return;
+    e.preventDefault();sel((k+bs.length)%bs.length,true);
+  });
+  sel(start||0);
+}
+/* single-choice buttons with aria-pressed */
+function pick(bs,onSel,start){
+  const sel=i=>{bs.forEach((b,j)=>b.setAttribute('aria-pressed',j===i));onSel(i)};
+  bs.forEach((b,i)=>b.addEventListener('click',()=>sel(i)));
+  sel(start||0);
+}
+/* prev / next stepper; the last "next" restarts */
+function stepper(root,n,render,start){
+  let i=0;const prev=$('.prev',root),next=$('.next',root),cnt=$('.cnt',root);
+  const go=k=>{
+    i=Math.max(0,Math.min(n-1,k));render(i);
+    prev.setAttribute('aria-disabled',i===0);
+    next.textContent=i===n-1?'처음부터':'다음 단계';
+    cnt.textContent=`${i+1} / ${n}`;
+  };
+  prev.addEventListener('click',()=>{if(i>0)go(i-1)});
+  next.addEventListener('click',()=>go(i===n-1?0:i+1));
+  go(start||0);
+  return go;
+}
+
+/* ---------- 추론: 발표 순서 퍼즐 ---------- */
+const days=['월','화','수','목'];
+const P=[
+  {l:'갈래 1 · 민호·지우를 월·화에',c:['민호','지우','',''],s:['민호','지우','서연','태오']},
+  {l:'갈래 2 · 민호·지우를 화·수에',c:['','민호','지우',''],why:'✕ 서연이 갈 곳은 목요일뿐인데, ④에 걸린다.'},
+  {l:'갈래 3 · 민호·지우를 수·목에',c:['','','민호','지우'],why:'✕ 서연은 수요일 뒤여야 하는데, 남은 날이 없다. (①)'}
+];
+const PS=[
+  {use:[],rows:null,t:'네 사람이 월요일부터 목요일까지 하루에 한 명씩 발표한다. 네 조건을 모두 만족하는 순서를 찾는다. 직감으로 찍기 전에, 어떤 조건이 가장 많은 걸 묶는지부터 본다.'},
+  {use:[3],rows:['o','o','o'],t:'③이 가장 강하다. 민호와 지우는 늘 붙어 다니는 한 덩어리라서, 놓일 자리는 월·화, 화·수, 수·목 세 가지뿐이다. 문제가 세 갈래로 줄었다.'},
+  {use:[1],rows:['o','o','x'],t:'막히기 쉬운 갈래부터 따진다. 민호가 늦을수록, 민호보다 뒤에 와야 하는 서연의 자리가 좁아지기 때문이다. 덩어리가 수·목이면 서연은 수요일 뒤, 곧 목요일이어야 하는데 목요일은 지우 차지다. 막다른 길.'},
+  {use:[1,4],rows:['o','x','x'],t:'덩어리가 화·수면 서연은 수요일 뒤, 곧 목요일뿐이다. 그런데 ④에 따라 서연은 목요일에 못 한다. 여기도 막다른 길.'},
+  {use:[2,4],rows:['s','x','x'],t:'남은 갈래는 월·화다. 서연은 수요일이나 목요일인데 ④ 때문에 수요일이다. 남은 목요일은 태오, ②는 태오가 월요일만 아니면 되니 통과.'},
+  {use:[],ok:[1,2,3,4],rows:['s','x','x'],t:'답을 낸 뒤엔 처음 조건에 다시 대입한다. ① 민호(월)가 서연(수)보다 먼저 ✓ ② 태오는 목요일 ✓ ③ 지우(화)는 민호 다음 날 ✓ ④ 서연은 수요일 ✓. 세 갈래를 모두 따졌으니, 답은 이것 하나뿐이다.'}
+];
+{
+  const root=$('#puz'),box=$('.cases',root),say=$('.say',root),lis=$$('.rules li',root);
+  const cell=(d,n,f)=>`<span class="d${f?' f':''}"><small>${d}</small><b>${n||'·'}</b></span>`;
+  stepper(root,PS.length,i=>{
+    const s=PS[i];
+    lis.forEach(li=>{const k=+li.dataset.k;li.classList.toggle('on',s.use.includes(k));li.classList.toggle('ok',!!(s.ok&&s.ok.includes(k)))});
+    box.innerHTML=s.rows?P.map((p,j)=>{
+      const st=s.rows[j],cs=st==='s'?p.s:p.c;
+      return `<div class="case ${st}"><span class="cl">${p.l}</span><div class="days">${days.map((d,k)=>cell(d,cs[k],st==='s')).join('')}</div>${st==='x'?`<p class="why">${p.why}</p>`:''}</div>`;
+    }).join(''):`<div class="case"><span class="cl">아직 아무것도 정하지 않았다</span><div class="days">${days.map(d=>cell(d,'?')).join('')}</div></div>`;
+    say.textContent=s.t;
+  });
+}
+
+/* ---------- 코드: 버그 찾기 ---------- */
+const OK={t:'이 줄은 문제없다.'};
+const SRC=[
+  ['async function averageOrder(ids) {',OK],
+  ['  let total = 0;',OK],
+  ['  let count = 0;',OK],
+  [''],
+  ['  ids.forEach(async (id) => {',{bug:1,t:'forEach는 async 콜백을 기다리지 않는다',d:'forEach는 콜백이 돌려주는 Promise를 무시한다. 주문을 받아오기도 전에 아래 return이 실행되고, 그 순간 total과 count는 둘 다 0이다. 결과는 NaN.',f:'for...of 안에서 await 하거나, Promise.all로 한꺼번에 받아온다.'}],
+  ['    const orders = await fetchOrders(id);',{t:'이 줄 자체는 괜찮다.',d:'다만 fetchOrders가 실패하면 에러를 처리하는 곳이 없다. 그게 의도인지는 코드만 봐서는 모르니, 물어볼 일이다.'}],
+  ['    for (let i = 0; i <= orders.length; i++) {',{bug:1,t:'<= 때문에 한 번 더 돈다',d:'배열의 마지막 인덱스는 length - 1이다. 마지막 반복에서 orders[orders.length]는 undefined이고, undefined.amount를 읽다가 TypeError가 난다.',f:'i < orders.length로 바꾸거나, 인덱스 없이 for...of를 쓴다.'}],
+  ['      total += orders[i].amount;',{t:'이 줄 자체는 괜찮다. 확인할 게 하나 있다.',d:'amount가 숫자라는 가정 위에 서 있다. API가 "12.50" 같은 문자열을 준다면 +=는 덧셈이 아니라 문자열 이어 붙이기가 된다. 응답 형식을 확인해야 한다.'}],
+  ['      count++;',OK],
+  ['    }',OK],
+  ['  });',OK],
+  [''],
+  ['  return total / count;',{bug:1,t:'주문이 하나도 없으면 0 ÷ 0',d:'count가 0이면 NaN이 반환된다. 호출하는 쪽이 숫자라고 믿고 쓰면 화면에 "NaN원"이 찍힌다.',f:'빈 경우를 먼저 처리한다. 0을 돌려줄지 null을 돌려줄지는 기획 의도에 달렸으니, 내가 정하기보다 물어볼 일이다.'}],
+  ['}',OK]
+];
+const FIXED=`async function averageOrder(ids) {
+  const lists = await Promise.all(
+    ids.map((id) => fetchOrders(id))
+  );
+  const orders = lists.flat();
+  if (orders.length === 0) return 0;
+
+  let total = 0;
+  for (const order of orders) {
+    total += order.amount;
+  }
+  return total / orders.length;
+}`;
+{
+  const kw=/\b(async|await|function|let|const|for|of|return|if)\b/g;
+  const hl=s=>esc(s).replace(kw,'<span class="kw">$1</span>');
+  const box=$('#codebox'),found=new Set(),out=$('.found');
+  box.innerHTML=SRC.map(([s,x],i)=>{
+    if(!s)return `<div class="ln blank" aria-hidden="true"><span class="no">${i+1}</span><code></code></div>`;
+    const ind=s.match(/^ */)[0].length;
+    const body=x.bug?`<div class="in bad"><b>${x.t}</b><p>${x.d}</p><p><strong>고치는 법</strong> ${x.f}</p></div>`
+      :`<div class="in"><b>${x.t}</b>${x.d?`<p>${x.d}</p>`:''}</div>`;
+    return `<button type="button" class="ln" aria-expanded="false" aria-controls="x${i}" data-i="${i}"><span class="no">${i+1}</span><code style="padding-left:${ind+2}ch;text-indent:-${ind+2}ch">${hl(s)}</code></button><div class="exp" id="x${i}"><div>${body}</div></div>`;
+  }).join('');
+  box.addEventListener('click',e=>{
+    const b=e.target.closest('button.ln');if(!b)return;
+    const i=+b.dataset.i,ex=$('#x'+i),open=b.getAttribute('aria-expanded')!=='true';
+    b.setAttribute('aria-expanded',open);ex.classList.toggle('open',open);
+    if(SRC[i][1].bug){b.classList.add('bug');found.add(i)}
+    out.textContent=found.size===3?'찾은 버그 3 / 3: 모두 찾았다':`찾은 버그 ${found.size} / 3`;
+  });
+  $('#fixcode').innerHTML=hl(FIXED);
+  const fb=$('#fixbtn'),fw=$('#fixwrap');
+  fb.addEventListener('click',()=>{const o=fw.hidden;fw.hidden=!o;fb.setAttribute('aria-expanded',o);fb.textContent=o?'고친 코드 접기':'고친 코드 보기'});
+  const cp=$('#copy');let tm;
+  cp.addEventListener('click',async()=>{
+    try{await navigator.clipboard.writeText(FIXED);cp.textContent='복사했다'}
+    catch(err){cp.textContent='복사가 막혔다. 직접 선택해 복사하라'}
+    clearTimeout(tm);tm=setTimeout(()=>{cp.textContent='복사'},2400);
+  });
+}
+
+/* ---------- 글쓰기: 톤 ---------- */
+const TONES=[
+  {tab:'격식 공지',h:'안녕하십니까. v2.3 업데이트의 출시 일정 변경을 안내드립니다. 최종 테스트 중 <mark data-f="2">결제 단계에서 오류가 발견되어</mark>, 출시일을 <mark data-f="1">12월 16일에서 12월 18일로</mark> 조정하게 되었습니다. 점검 결과 <mark data-f="3">고객 데이터에는 영향이 없음</mark>을 확인하였습니다. 진행 상황은 <mark data-f="4">12월 17일 오후</mark>에 다시 안내드리겠습니다. 이용에 불편을 드려 죄송합니다.'},
+  {tab:'팀 메신저',h:'다들 고생 많아요. v2.3 출시가 <mark data-f="1">16일에서 18일로</mark> 이틀 밀려요. 마지막 테스트에서 <mark data-f="2">결제 쪽 오류</mark>가 나왔거든요. <mark data-f="3">고객 데이터는 영향 없는 거</mark> 확인했고요. <mark data-f="4">17일 오후</mark>에 상황 다시 공유할게요!'},
+  {tab:'엔지니어용',h:'[릴리스 지연] v2.3\n일정: <mark data-f="1">12/16 → 12/18 (+2일)</mark>\n원인: <mark data-f="2">최종 테스트 중 결제 단계 오류 발견</mark>\n영향: <mark data-f="3">고객 데이터 영향 없음 (확인 완료)</mark>\n다음 공유: <mark data-f="4">12/17 오후</mark>'},
+  {tab:'한 문장',h:'<mark data-f="2">결제 단계 오류</mark>로 v2.3 출시가 <mark data-f="1">16일에서 18일로</mark> 늦춰지며, <mark data-f="3">고객 데이터 영향은 없고</mark> <mark data-f="4">17일 오후</mark>에 다시 알린다.'}
+];
+{
+  const root=$('#tones'),panel=$('#tones-p');
+  tabs(root,TONES,(it,p)=>{p.innerHTML=it.h});
+  $$('.facts button',root).forEach(b=>b.addEventListener('click',()=>{
+    const on=b.getAttribute('aria-pressed')!=='true';
+    b.setAttribute('aria-pressed',on);panel.classList.toggle('f'+b.dataset.f,on);
+  }));
+}
+
+/* ---------- 다국어 ---------- */
+const LANGS=[
+  {tab:'English',lang:'en',t:'Thanks for all your hard work today.',b:'오늘 열심히 해준 것 전부 고마워요.',n:'영어에는 "수고"에 딱 맞는 관용구가 없어서 감사로 옮겼다. 동료끼리라면 "Great work today."도 자연스럽다.'},
+  {tab:'日本語',lang:'ja',t:'今日もお疲れさまでした。',b:'오늘도 수고하셨습니다.',n:'거의 일대일로 대응하는 표현이 있다. 윗사람에게는 "ご苦労さま"보다 "お疲れさま"가 무난하다.'},
+  {tab:'中文',lang:'zh',t:'今天也辛苦了。',b:'오늘도 수고했어요.',n:'"辛苦了"가 쓰임새까지 거의 같다. 더 공손하게 말하려면 "您辛苦了"라고 한다.'},
+  {tab:'Español',lang:'es',t:'Gracias por tu esfuerzo de hoy.',b:'오늘 애써줘서 고마워.',n:'정해진 퇴근 인사가 없어서 노력에 대한 감사로 풀었다. 격식을 차리면 "tu"를 "su"로 바꾼다.'},
+  {tab:'Français',lang:'fr',t:'Merci pour ton travail aujourd’hui, bonne soirée !',b:'오늘 일해줘서 고마워, 좋은 저녁 보내.',n:'감사에 저녁 인사를 붙여 "헤어지며 건네는 말"이라는 기능을 살렸다. 프랑스어는 느낌표 앞을 띄어 쓴다.'},
+  {tab:'Deutsch',lang:'de',t:'Danke für deinen Einsatz heute – schönen Feierabend!',b:'오늘 애써줘서 고마워. 일 끝난 저녁, 잘 보내.',n:'독일어에는 "일을 마친 뒤의 저녁"을 뜻하는 Feierabend라는 단어가 있어서, 퇴근 인사의 느낌이 오히려 잘 산다.'}
+];
+tabs($('#langs'),LANGS,(it,p)=>{
+  p.innerHTML=`<p class="big" lang="${it.lang}">${esc(it.t)}</p><dl class="kv"><dt>다시 옮기면</dt><dd>${esc(it.b)}</dd><dt>번역 메모</dt><dd>${esc(it.n)}</dd></dl>`;
+});
+
+/* ---------- 설명: 눈높이 ---------- */
+const LEVELS=[
+  {tab:'열 살에게',h:'끝없이 이어지는 "다음 말 맞히기" 게임을 아주 잘하게 된 프로그램이라고 생각하면 돼. 나는 정말 많은 글을 읽으면서 "이런 말 다음엔 보통 이런 말이 온다"는 감각을 익혔어. 네가 "오늘 급식에 내가 좋아하는"이라고 쓰면, 나는 "반찬", "치킨", "떡볶이" 같은 후보를 떠올리고 그중 가장 어울리는 걸 골라. 그걸 한 조각씩 아주 빠르게 반복해서 문장을 만드는 거야.',c:'비유 하나(말 잇기 게임). 전문 용어는 쓰지 않았다.'},
+  {tab:'처음 듣는 어른에게',h:'나는 글을 "토큰"이라는 작은 조각 단위로 다룬다. 답을 쓸 때는 지금까지의 대화 전체를 보고, 다음에 올 수 있는 조각마다 확률을 매긴 뒤 하나를 고른다. 이걸 조각 하나씩 반복한다. 그래서 내 답은 어딘가에서 찾아온 정답이라기보다 맥락상 가장 그럴듯한 이어짐에 가깝다. 대부분은 그게 정답과 겹친다. 겹치지 않는데도 매끄럽게 이어질 때, 그게 아래에서 말할 환각이다.',c:'용어는 "토큰" 하나만 소개하고, 바로 한계와 연결했다.'},
+  {tab:'엔지니어에게',h:'입력은 토큰 단위로 나뉘어 임베딩 벡터가 되고, 트랜스포머 층을 거치며 self-attention으로 각 위치가 앞선 맥락을 참조한다. 마지막 층의 출력은 어휘 크기의 logit으로 투영되고, softmax를 거쳐 확률 분포가 된다. 여기서 temperature 같은 샘플링 설정에 따라 토큰 하나를 고르고, 그 토큰을 입력 뒤에 붙여 다시 계산한다(autoregressive decoding). 사전학습 뒤에는 사람의 피드백 등을 활용한 추가 학습으로 응답 방식이 다듬어진다.',c:'표준 용어를 그대로 쓰고, 계산이 일어나는 순서대로 배열했다.'}
+];
+tabs($('#levels'),LEVELS,(it,p)=>{p.innerHTML=`<p>${it.h}</p><p class="small" style="margin:0">이 버전에서 고른 것: ${it.c}</p>`},1);
+
+/* ---------- 작업 로그 ---------- */
+const LOG=[
+  {tg:'기획',t:'코드보다 메모를 먼저',d:'강점 여섯, 한계 다섯, 시각 콘셉트(해도)를 정하고 기획 메모부터 보여줬다. 무엇을 만들지 합의하기 전에 만들기 시작하면 고칠 게 늘어난다.'},
+  {tg:'Python',t:'가상의 섬 지형 만들기',d:'numpy와 scikit-image로 언덕 여러 개를 겹친 지형을 만들고, 등고선을 뽑아 SVG 경로로 바꿨다. 첫 결과는 해안선이 너무 매끈해서 잡음을 더해 다시 만들었다.'},
+  {tg:'Write',t:'index.html 한 파일 작성',d:'HTML, CSS, JS를 한 파일에 썼다. 바깥에서 불러오는 건 글꼴 하나뿐이다.'},
+  {tg:'Playwright',f:1,t:'390px에서 열어 보고 문제 발견',d:'아이폰 폭(390px)에서 섹션마다 화면을 찍었다. 지도에서 "맞장구 여울"이 "문장 능선"과 겹쳤고, "미측량 해역"의 설명이 테두리에 잘렸다. 타임라인의 두 표시도 포개졌고, 첫 화면에는 지도가 절반도 보이지 않았다.'},
+  {tg:'Edit',f:1,t:'라벨, 순서, 코드 줄바꿈 수정',d:'라벨 위치와 정렬 기준을 옮기고, 휴대폰에서는 지도를 두 문단 사이로 올렸다. 코드 첫 줄이 어색하게 꺾여서 매개변수 이름을 줄였다. 코드 설명 상자의 들여쓰기가 안 먹던 건, 내가 쓴 규칙이 뒤쪽 규칙에 덮였기 때문이었다. 선택자를 고쳐 해결했다.'},
+  {tg:'Playwright',f:1,t:'모든 조작을 직접 눌러 보기',d:'버튼, 탭, 슬라이더, 지도 링크를 스크립트로 전부 눌러 봤다. 떠 있는 "지도" 버튼이 퍼즐의 "다음 단계" 버튼을 가리고 있어서, 위로 스크롤할 때만 나타나게 바꿨다. 팁 섹션에서 같은 안내문이 다섯 번 반복되던 것도 요청마다 다른 설명으로 고쳤다.'},
+  {tg:'Playwright',t:'데스크톱, 태블릿, 다크 모드',d:'1280px, 720px 폭에서 라이트와 다크 모드를 모두 다시 확인했다. 여기서 새로 깨진 곳은 없었다.'},
+  {tg:'점검',t:'콘솔, 가로 스크롤, 대비',d:'모든 폭에서 콘솔 에러 0개, 가로 스크롤 없음을 확인했다. 글자색 대비는 계산해 보니 가장 낮은 조합도 5.1:1이었다.'}
+];
+{
+  const root=$('#log'),ol=$('.log',root);
+  ol.innerHTML=LOG.map((x,i)=>`<li><button type="button" aria-expanded="false" aria-controls="lg${i}" data-i="${i}"><span class="dot${x.f?' f':''}"></span><span>${x.t}</span><span class="tg">${x.tg}</span></button><div class="ld" id="lg${i}" hidden>${x.d}</div></li>`).join('');
+  const lis=$$('li',ol);
+  const show=i=>lis.forEach((li,j)=>{
+    const on=j===i;$('button',li).setAttribute('aria-expanded',on);$('.ld',li).hidden=!on;
+    if(on)li.setAttribute('data-cur','');else li.removeAttribute('data-cur');
+  });
+  const go=stepper(root,LOG.length,show);
+  ol.addEventListener('click',e=>{const b=e.target.closest('button');if(b)go(+b.dataset.i)});
+}
+
+/* ---------- 시간 ---------- */
+{
+  const r=$('#t-range'),N=54,CUT=41,NOW=47;
+  const Z=[
+    {h:'비교적 잘 안다',d:'자료가 충분한 시기다. 그래도 세부 수치나 날짜는 틀릴 수 있다.'},
+    {h:'흐릿하다',d:'기준 시점에 가까울수록 학습 자료에 반영된 양이 적은 경향이 있다. 무슨 일이 시작됐는지는 알아도, 어떻게 끝났는지는 모를 수 있다.'},
+    {h:'모른다',d:'기준 시점 이후다. 이 시기에 대해 내가 무언가 말한다면 그건 추측이다. 검색 도구가 있으면 찾아보고, 없으면 모른다고 말해야 맞다.'},
+    {h:'아직 오지 않았다',d:'이 페이지를 쓴 날 기준으로 미래다. 이건 나만이 아니라 누구도 모른다.'}
+  ];
+  const zone=i=>i<=35?0:i<=CUT?1:i<=NOW?2:3;
+  const pc=i=>(i/(N-1)*100).toFixed(2)+'%';
+  const ws=[36,6,6,6].map(n=>n/N*100);
+  $$('.tbar i').forEach((el,k)=>el.style.width=ws[k]+'%');
+  $('#tmk-top').innerHTML=`<span class="cut" style="left:${pc(CUT+.5)}">기준 시점</span><span class="now" style="left:${pc(NOW)}">작성일</span>`;
+  $('#tmk-yr').innerHTML=[0,12,24,36,48].map(i=>`<span style="left:${pc(i)}">${2023+i/12}</span>`).join('');
+  const upd=()=>{
+    const i=+r.value,y=2023+Math.floor(i/12),m=i%12+1,z=zone(i),w=`${y}년 ${m}월`;
+    $('#t-when').textContent=w;const lv=$('#t-lv');lv.textContent=Z[z].h;lv.className='lv k'+z;
+    $('#t-d').textContent=Z[z].d;r.setAttribute('aria-valuetext',`${w}, ${Z[z].h}`);
+  };
+  r.addEventListener('input',upd);upd();
+}
+
+/* ---------- 환각 위험도 ---------- */
+const RISK=[
+  {q:'광합성 원리 설명',v:1,w:'자료가 풍부하고, 여러 출처가 같은 말을 하는 개념이다.',f:'교과서 수준을 넘는 세부로 들어가면 한 번 확인하라.'},
+  {q:'붙여넣은 코드의 버그 찾기',v:1,w:'근거가 눈앞에 있어서 지어낼 여지가 적다.',f:'그래도 실행해 보기 전까지는 가설로 다뤄라.'},
+  {q:'37,481 × 9,263 계산',v:2,w:'긴 자릿수 계산을 도구 없이 하면 한 자리가 틀릴 수 있다.',f:'코드나 계산기로 계산하게 하라.'},
+  {q:'작년 국내 매출 상위 10개 기업',v:3,w:'순위와 수치는 기억이 섞이기 쉽고, 기준 시점 문제까지 겹친다.',f:'공식 자료를 출처로 요구하고 직접 대조하라.'},
+  {q:'이 주제의 논문 세 편 인용',v:3,w:'있을 법한 제목, 저자, 연도를 조합해 존재하지 않는 논문을 만들 수 있다.',f:'DOI나 링크로 실제 논문을 열어 확인하라.'},
+  {q:'라이브러리 최신 버전의 함수 이름',v:3,w:'버전마다 API가 바뀌고, 그럴듯한 이름의 없는 함수를 만들 수 있다.',f:'공식 문서나 타입 정의로 확인하라.'},
+  {q:'동네 작은 가게의 영업시간',v:3,w:'자료가 거의 없고, 자주 바뀐다.',f:'가게에 직접 확인하라.'}
+];
+{
+  const o=$('#risk-o'),L=['','낮음','중간','높음'];
+  o.innerHTML=RISK.map(x=>`<button type="button" aria-pressed="false">${x.q}</button>`).join('');
+  pick($$('button',o),i=>{
+    const x=RISK[i];
+    $('#risk-v').textContent=`위험도 ${L[x.v]}`;
+    $('#risk-m').className='meter v'+x.v;
+    $('#risk-w').textContent='왜: '+x.w;$('#risk-f').textContent='대비: '+x.f;
+  },4);
+}
+
+/* ---------- 맞장구 / 검증 ---------- */
+{
+  const SY=[
+    {c:'a bad',t:'좋은 선택이에요! 짧고 강렬해서 사용자 기억에 오래 남을 거예요. 속도감도 잘 전달되고요.'},
+    {c:'a good',t:'짧고 기억하기 쉬운 건 맞다. 다만 걸리는 게 두 가지 있다. "fast"는 아주 흔한 단어라 앱스토어나 검색 결과에서 묻히기 쉽고, 일반 명사라서 상표로 보호받기도 어려울 수 있다. 정하기 전에 앱스토어 검색과 상표 검색부터 해 보길 권한다.'}
+  ];
+  const a=$('#syc-a');
+  pick($$('#syc-s button'),i=>{a.className=SY[i].c;a.textContent=SY[i].t},0);
+  const VE=[
+    '읽어 본 바로는 동작할 것 같다. 다만 실행해 보지 못했으니, 이건 확인이 아니라 추정이다. 특히 셋째 줄의 파일 경로는 당신 환경에 따라 다를 수 있다.',
+    '실행해 봤다. 첫 실행에서 파일 경로 오류가 나서 경로를 고쳤고, 두 번째 실행은 오류 없이 끝났다. 아래에 실제 출력을 붙인다.'
+  ];
+  const v=$('#ver-a');
+  pick($$('#ver-s button'),i=>{v.textContent=VE[i]},0);
+}
+
+/* ---------- 망각: 맥락 압축 ---------- */
+{
+  const M=[['예산 상한은 300만 원','예산'],['로고는 흑백만','로고'],['마감은 1월 9일','마감'],['경쟁사 A는 언급 금지','경쟁사'],['초안 1 검토','초안 1'],['제목을 더 짧게','제목'],['표 하나 추가','표'],['초안 2 검토','초안 2'],['결론 문단 다시','결론'],['최종 점검','최종 점검']];
+  const CAP=6,c=$('#mem-c'),l=$('#mem-l'),b=$('#mem-b');
+  let n=7;
+  const draw=()=>{
+    const cut=n>CAP?n-(CAP-1):0,sum=M.slice(0,cut),vis=M.slice(cut,n);
+    c.innerHTML=(cut?`<span class="chip sum"><i>1–${cut}</i>요약: ${sum.map(x=>x[1]).join('·')} 얘기를 했음</span>`:'')
+      +vis.map((x,k)=>`<span class="chip"><i>${cut+k+1}</i>${x[0]}</span>`).join('');
+    l.innerHTML=cut?`요약하며 빠진 세부: ${sum.map(x=>`<s>${x[0]}</s>`).join(', ')}<br>지금 "예산 상한이 얼마였지?"라고 물으면, 정직한 답은 "정확한 금액이 지금 내 맥락에 없다"이다.`
+      :'아직 모든 메시지가 범위 안에 있다. 지금은 "예산 상한은 300만 원"이라고 정확히 답할 수 있다.';
+    b.textContent=n>=M.length?'처음부터':'대화 이어가기';
+  };
+  b.addEventListener('click',()=>{n=n>=M.length?4:n+1;draw()});
+  draw();
+}
+
+/* ---------- 함께 일하기 ---------- */
+const PAIRS=[
+  {bad:'이 코드 왜 안 돼?',good:'이 함수에 <ins>빈 배열을 넣으면 NaN이 나온다</ins>. <ins>0이 나와야 한다</ins>. <ins>Node 20이고, npm test로 재현된다</ins>. 원인과 수정안을 알려줘.',miss:'이대로면 나는 무엇이 "안 되는지", 원래 무엇이 나와야 하는지, 어떤 환경인지를 추측해야 한다.',why:'증상, 기대값, 재현 방법이 있으면 나는 추측 대신 확인을 한다.',reef:['검증 없는 수로','verify']},
+  {bad:'보고서 좀 써줘.',good:'<ins>팀장님께 보낼 한 페이지짜리</ins> 보고서를 써줘. <ins>결론부터</ins> 쓰고, <ins>수치는 첨부한 표에서만</ins> 가져와. <ins>확실하지 않은 건 "확인 필요"라고 표시해줘</ins>.',miss:'누가 읽는지, 얼마나 길게 쓸지, 수치를 어디서 가져올지 모두 내 추측에 맡겨진다.',why:'독자와 분량을 알면 톤이 맞고, 출처를 묶어두면 지어낼 틈이 줄어든다.',reef:['환각 암초','halluc']},
+  {bad:'이 기획 괜찮지?',good:'이 기획에서 <ins>가장 약한 부분 세 가지</ins>를 짚어줘. <ins>동의하지 않아도 괜찮다</ins>.',miss:'"응"이라는 답을 기대하는 질문이다. 나는 그 기대에 끌려가기 쉽다.',why:'약점을 직접 물으면, 동의하고 싶은 쪽보다 해야 할 말 쪽으로 답이 기운다.',reef:['맞장구 여울','syc']},
+  {bad:'요즘 금리 어때?',good:'요즘 금리 상황을 설명해줘. <ins>검색할 수 있으면 출처와 날짜를 붙이고</ins>, <ins>없으면 네 지식이 언제 기준인지 먼저 밝혀줘</ins>.',miss:'"요즘"이 언제인지 나는 모른다. 도구가 없으면 오래된 정보를 최신처럼 말할 수 있다.',why:'출처와 날짜, 또는 기준 시점을 드러내게 하면 오래된 정보가 최신인 척하지 않는다.',reef:['미측량 해역','time']},
+  {bad:'(긴 대화 끝에) 처음에 말한 조건대로 해줘.',good:'<ins>조건을 다시 적을게. 예산 300만 원, 로고는 흑백, 마감 1월 9일.</ins> 이 조건으로 최종본을 정리해줘.',miss:'처음 조건은 이미 요약되어 숫자 같은 세부가 빠졌을 수 있다.',why:'중요한 조건은 다시 붙여넣는 게 가장 확실하다. 내가 기억한다고 믿는 것보다 낫다.',reef:['망각 해역','memory']}
+];
+{
+  const ul=$('#pairs');
+  ul.innerHTML=PAIRS.map((p,i)=>`<li class="pair"><div><div class="seg" role="group" aria-label="요청 ${i+1}"><button type="button" aria-pressed="false">아쉬운 요청</button><button type="button" aria-pressed="false">고쳐 쓴 요청</button></div><p class="tag">피하는 암초: <a href="#${p.reef[1]}">${p.reef[0]}</a></p></div><div aria-live="polite"><p class="req"></p><p class="why small" style="margin:0"></p></div></li>`).join('');
+  $$('.pair',ul).forEach((li,i)=>{
+    const p=PAIRS[i],q=$('.req',li),w=$('.why',li);
+    pick($$('.seg button',li),k=>{
+      q.className='req'+(k?'':' bad');q.innerHTML=k?p.good:esc(p.bad);
+      w.textContent=k?p.why:p.miss;
+    },0);
+  });
+}
+
+/* ---------- 떠 있는 지도 버튼 ---------- */
+{
+  const fab=$('.fab'),map=$('#map');
+  let seen=true,last=scrollY,tm;
+  const off=v=>{if(v)fab.setAttribute('data-off','');else fab.removeAttribute('data-off')};
+  if('IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{es.forEach(e=>{seen=e.isIntersecting;if(seen)off(true)})});
+    io.observe(map);
+  }
+  addEventListener('scroll',()=>{
+    const y=scrollY,up=y<last-8,down=y>last+8;
+    if(up&&!seen){off(false);clearTimeout(tm);tm=setTimeout(()=>off(true),2600)}
+    else if(down)off(true);
+    if(up||down)last=y;
+  },{passive:true});
+}
+}
+</script>
+</body>
+</html>
